@@ -793,66 +793,120 @@ const RecommendationsScreen = () => {
                 })}
               </div>
             ) : (
-              <div className="mt-5 grid gap-4 xl:grid-cols-[180px_repeat(3,minmax(0,1fr))]">
-                <div className="hidden xl:block">
-                  <div className="rounded-[24px] border border-brandSecondary/8 bg-brandSecondary/[0.035] p-4">
-                    <p className="text-[11px] uppercase tracking-[0.3em] text-brandSecondary/42">Compare on</p>
-                    <div className="mt-4 space-y-4">
-                      {COMPARISON_ROWS.map((row) => (
-                        <div key={row.key} className="text-sm font-medium text-brandSecondary/72">
-                          {row.label}
+              <>
+                <div className="mt-5 grid gap-4 xl:hidden">
+                  {visibleRecommendations.map((recommendation) => {
+                    const summary = buildRecommendationSummary(recommendation, profile, selections);
+
+                    return (
+                      <section
+                        key={recommendation.id}
+                        className="overflow-hidden rounded-[28px] border border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)]"
+                      >
+                        <div className="border-b border-brandSecondary/8 px-5 pb-5 pt-5">
+                          <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
+                          <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
+                          <div className="mt-4">
+                            <CarIllustration
+                              paint={recommendation.paints}
+                              wheels={recommendation.wheels}
+                              interior={recommendation.interior}
+                              performance={recommendation.performance}
+                              className="aspect-[1.3/1] w-full rounded-[24px]"
+                            />
+                          </div>
+                          <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+
+                        <div className="divide-y divide-brandSecondary/8">
+                          {COMPARISON_ROWS.map((row) => (
+                            <div key={row.key} className="px-5 py-4">
+                              <div className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/40">
+                                {row.label}
+                              </div>
+                              <div className="mt-1 text-sm leading-6 text-brandSecondary/76">
+                                {recommendation.compare[row.key]}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="border-t border-brandSecondary/8 px-5 py-4">
+                          <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
+                            <Check className="h-4 w-4 text-emerald-600" />
+                            Finalist for the current buyer brief
+                          </div>
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
 
-                {visibleRecommendations.map((recommendation) => {
-                  const summary = buildRecommendationSummary(recommendation, profile, selections);
+                <div className="mt-5 hidden gap-4 xl:grid xl:grid-cols-[180px_repeat(3,minmax(0,1fr))] xl:[grid-template-rows:minmax(520px,auto)_repeat(7,minmax(88px,auto))_auto]">
+                  <div className="row-[1] rounded-[24px] border border-brandSecondary/8 bg-brandSecondary/[0.035] p-4">
+                    <p className="text-[11px] uppercase tracking-[0.3em] text-brandSecondary/42">Compare on</p>
+                  </div>
 
-                  return (
-                    <section
-                      key={recommendation.id}
-                      className="overflow-hidden rounded-[28px] border border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)]"
+                  {COMPARISON_ROWS.map((row, index) => (
+                    <div
+                      key={row.key}
+                      className="flex items-center border-b border-brandSecondary/8 px-4 text-sm font-medium text-brandSecondary/72 last:border-b-0"
+                      style={{ gridColumn: 1, gridRow: index + 2 }}
                     >
-                      <div className="border-b border-brandSecondary/8 px-5 pb-5 pt-5">
-                        <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
-                        <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
-                        <div className="mt-4">
-                          <CarIllustration
-                            paint={recommendation.paints}
-                            wheels={recommendation.wheels}
-                            interior={recommendation.interior}
-                            performance={recommendation.performance}
-                            className="aspect-[1.3/1] w-full rounded-[24px]"
-                          />
-                        </div>
-                        <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
-                      </div>
+                      {row.label}
+                    </div>
+                  ))}
 
-                      <div className="divide-y divide-brandSecondary/8">
-                        {COMPARISON_ROWS.map((row) => (
-                          <div key={row.key} className="px-5 py-4">
-                            <div className="xl:hidden text-[11px] uppercase tracking-[0.26em] text-brandSecondary/40">
-                              {row.label}
-                            </div>
-                            <div className="mt-1 text-sm leading-6 text-brandSecondary/76">
-                              {recommendation.compare[row.key]}
-                            </div>
+                  <div className="row-[9] border-t border-brandSecondary/8 px-4" />
+
+                  {visibleRecommendations.map((recommendation, columnIndex) => {
+                    const summary = buildRecommendationSummary(recommendation, profile, selections);
+                    const gridColumn = columnIndex + 2;
+
+                    return (
+                      <section key={recommendation.id} className="contents">
+                        <div
+                          className="rounded-t-[28px] border-x border-t border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 pb-5 pt-5"
+                          style={{ gridColumn, gridRow: 1 }}
+                        >
+                          <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
+                          <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
+                          <div className="mt-4">
+                            <CarIllustration
+                              paint={recommendation.paints}
+                              wheels={recommendation.wheels}
+                              interior={recommendation.interior}
+                              performance={recommendation.performance}
+                              className="aspect-[1.3/1] w-full rounded-[24px]"
+                            />
+                          </div>
+                          <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
+                        </div>
+
+                        {COMPARISON_ROWS.map((row, rowIndex) => (
+                          <div
+                            key={row.key}
+                            className="flex items-center border-x border-b border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 py-4"
+                            style={{ gridColumn, gridRow: rowIndex + 2 }}
+                          >
+                            <div className="text-sm leading-6 text-brandSecondary/76">{recommendation.compare[row.key]}</div>
                           </div>
                         ))}
-                      </div>
 
-                      <div className="border-t border-brandSecondary/8 px-5 py-4">
-                        <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
-                          <Check className="h-4 w-4 text-emerald-600" />
-                          Finalist for the current buyer brief
+                        <div
+                          className="rounded-b-[28px] border-x border-b border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 py-4"
+                          style={{ gridColumn, gridRow: 9 }}
+                        >
+                          <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
+                            <Check className="h-4 w-4 text-emerald-600" />
+                            Finalist for the current buyer brief
+                          </div>
                         </div>
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
+                      </section>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </main>
         </div>
