@@ -421,7 +421,7 @@ const RecommendationsScreen = () => {
     [profile],
   );
 
-  const buildCustomizationPath = () => '/specifications';
+  const buildCustomizationPath = (modelSlug: string) => `/specifications?model=${encodeURIComponent(modelSlug)}&demoModel=${encodeURIComponent(modelSlug)}`;
 
   const handleCustomizeRecommendation = (recommendation: Recommendation) => {
     window.sessionStorage.setItem('selected-model-slug', recommendation.modelSlug);
@@ -432,7 +432,7 @@ const RecommendationsScreen = () => {
       modelSlug: recommendation.modelSlug,
     });
 
-    navigate(buildCustomizationPath());
+    navigate(buildCustomizationPath(recommendation.modelSlug));
   };
 
   const handleStageOption = (option: StageOption) => {
