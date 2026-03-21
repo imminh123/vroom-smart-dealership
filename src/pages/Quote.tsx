@@ -14,6 +14,7 @@ import { TextEditsFab } from "@/components/TextEditsFab";
 import { Button } from "@/components/ui/button";
 import { Quote as QuoteType, LocalizedText } from "@/types/quote";
 import { trackEvent } from "@/lib/analytics";
+import { useLocation } from "react-router-dom";
 
 const getLocalizedText = (text: LocalizedText | undefined, locale: string = "en"): string => {
   if (!text) return "";
@@ -30,8 +31,77 @@ const getVehicleTitle = (quote: QuoteType | null): { brand: string; model: strin
   };
 };
 
+const purchasePlanningSections = [
+  {
+    title: "Taxes & State Fees",
+    items: [
+      {
+        name: "Registration Fee",
+        value: "10% - 12% of car value",
+        note: "Battery Electric Vehicles (BEVs) currently enjoy a 100% waiver.",
+      },
+      {
+        name: "License Plate Fee",
+        value: "14,000,000 VND or 140,000 VND",
+        note: "14 million VND applies to Hanoi and Ho Chi Minh City.",
+      },
+      {
+        name: "Inspection Fee",
+        value: "~ 340,000 VND",
+        note: "The first cycle is usually 36 months.",
+      },
+      {
+        name: "Road Maintenance Fee",
+        value: "1,560,000 VND/year",
+        note: "Can be paid in lumps of 18, 24, or 30 months.",
+      },
+      {
+        name: "Compulsory TPL Insurance",
+        value: "437,000 - 794,000 VND",
+        note: "Mandatory for legal road circulation.",
+      },
+    ],
+  },
+  {
+    title: "Showroom Gifts",
+    items: [
+      {
+        name: "Useful Accessories",
+        value: "Window film, floor mats, dashcam",
+        note: "Prioritize genuine parts or accessories with warranties.",
+      },
+      {
+        name: "Service Packages",
+        value: "Physical damage insurance, maintenance",
+        note: "Physical damage insurance is usually the most valuable gift.",
+      },
+      {
+        name: "Souvenirs",
+        value: "Umbrella, steering wheel cover, leather wallet, fuel",
+        note: "Small items, but convenient upon delivery.",
+      },
+    ],
+  },
+  {
+    title: "Additional Costs",
+    items: [
+      {
+        name: "Registration Service",
+        value: "2,000,000 - 5,000,000 VND",
+        note: "Applies if showroom staff handle the paperwork for you.",
+      },
+      {
+        name: "License Plate Frame/Press",
+        value: "300,000 - 800,000 VND",
+        note: "Varies by stainless steel or waterproof mica frame choice.",
+      },
+    ],
+  },
+] as const;
+
 export const Quote = () => {
   const { quote } = useQuoteContext();
+  const location = useLocation();
   const { sendMessage } = useChatContext();
   const equipmentBubble = useEquipmentBubble();
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
@@ -73,7 +143,12 @@ export const Quote = () => {
     setConfirmModalOpen(true);
   };
 
-  const handleConfirmSubmit = async (comment: string, emailOverride?: string) => {
+  const handleConfirmSubmit = async (payload: {
+    comment: string;
+    wantsTestDrive: boolean;
+    preferredTestDriveTime?: string;
+    emailOverride?: string;
+  }) => {
     if (!quote) return;
 
     setConfirmLoading(true);
@@ -81,7 +156,13 @@ export const Quote = () => {
     try {
       await new Promise((resolve) => window.setTimeout(resolve, 700));
       setConfirmSent(true);
-      trackEvent('quote_confirmed', { quoteId: quote.id, emailOverride: emailOverride || undefined, commentLength: comment.length });
+      trackEvent('quote_confirmed', {
+        quoteId: quote.id,
+        emailOverride: payload.emailOverride || undefined,
+        commentLength: payload.comment.length,
+        wantsTestDrive: payload.wantsTestDrive,
+        preferredTestDriveTime: payload.preferredTestDriveTime || undefined,
+      });
     } catch (err) {
       console.error('Quote confirm failed:', err);
       setConfirmError(err instanceof Error ? err.message : 'Failed to send reservation request. Please try again.');
@@ -125,6 +206,13 @@ export const Quote = () => {
   };
 
   const { brand, model } = getVehicleTitle(quote);
+  const conciergeOfferPreview = (location.state as {
+    conciergeOfferPreview?: {
+      summary?: string;
+      estimatedTotal?: string;
+      selectedOptions?: Array<{ type: string; name: string; sku: string }>;
+    };
+  } | null)?.conciergeOfferPreview;
 
   return (
     <AppShell>
@@ -139,11 +227,36 @@ export const Quote = () => {
               onClick={handleConfirm}
               className="h-10 bg-brandSecondary hover:bg-brandSecondary/90 text-white text-sm font-medium"
             >
-              Reserve This Build
+              Move Forward
             </Button>
           )}
         </div>
       </div>
+
+      {conciergeOfferPreview && (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+            Concierge Offer Preview
+          </p>
+          {conciergeOfferPreview.summary && (
+            <p className="mt-2 text-sm leading-6 text-slate-700">{conciergeOfferPreview.summary}</p>
+          )}
+          {conciergeOfferPreview.selectedOptions?.length ? (
+            <div className="mt-3 space-y-1 text-sm text-slate-700">
+              {conciergeOfferPreview.selectedOptions.map((option) => (
+                <p key={option.sku}>
+                  <span className="font-medium">{option.type}:</span> {option.name}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {conciergeOfferPreview.estimatedTotal && (
+            <p className="mt-3 text-sm font-semibold text-slate-900">
+              Mocked estimated total: {conciergeOfferPreview.estimatedTotal}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Two-column layout: Equipment + Dealer/Pricing */}
       <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-8">
@@ -181,16 +294,19 @@ export const Quote = () => {
               optionDiff={diffMap}
               addedOptions={addedOptions}
               onRowChatClick={equipmentBubble.openBubble}
+              purchasePlanningSections={purchasePlanningSections.map((section) => ({
+                ...section,
+                items: [...section.items],
+              }))}
             />
             <EquipmentChatBubble
+              key={equipmentBubble.chatSessionId ?? `${equipmentBubble.itemSku ?? 'item'}:${equipmentBubble.itemName}`}
               isOpen={equipmentBubble.isOpen}
               itemName={equipmentBubble.itemName}
-              message={equipmentBubble.message}
-              isLoading={equipmentBubble.isLoading}
               anchorTop={equipmentBubble.anchorTop}
-              onSend={equipmentBubble.sendFollowUp}
               onClose={equipmentBubble.closeBubble}
               sku={equipmentBubble.itemSku}
+              chatSessionId={equipmentBubble.chatSessionId}
             />
           </div>
         </div>

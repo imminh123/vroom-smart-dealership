@@ -8,7 +8,12 @@ interface QuoteConfirmModalProps {
   loading?: boolean;
   sent?: boolean;
   error?: string | null;
-  onSubmit: (comment: string, emailOverride?: string) => void;
+  onSubmit: (payload: {
+    comment: string;
+    wantsTestDrive: boolean;
+    preferredTestDriveTime?: string;
+    emailOverride?: string;
+  }) => void;
   onClose: () => void;
 }
 
@@ -23,6 +28,8 @@ export const QuoteConfirmModal = ({
 }: QuoteConfirmModalProps) => {
   const [comment, setComment] = useState('');
   const [debugEmail, setDebugEmail] = useState('info@tascoauto.com');
+  const [wantsTestDrive, setWantsTestDrive] = useState(false);
+  const [preferredTestDriveTime, setPreferredTestDriveTime] = useState('');
   const backdropRef = useRef<HTMLDivElement>(null);
 
   const isDebug = new URLSearchParams(window.location.search).has('debug');
@@ -31,6 +38,8 @@ export const QuoteConfirmModal = ({
     if (isOpen) {
       setComment('');
       setDebugEmail('');
+      setWantsTestDrive(false);
+      setPreferredTestDriveTime('');
     }
   }, [isOpen]);
 
@@ -50,7 +59,12 @@ export const QuoteConfirmModal = ({
   };
 
   const handleSubmit = () => {
-    onSubmit(comment, isDebug && debugEmail ? debugEmail : undefined);
+    onSubmit({
+      comment,
+      wantsTestDrive,
+      preferredTestDriveTime: wantsTestDrive && preferredTestDriveTime ? preferredTestDriveTime : undefined,
+      emailOverride: isDebug && debugEmail ? debugEmail : undefined,
+    });
   };
 
   return (
@@ -109,6 +123,40 @@ export const QuoteConfirmModal = ({
               />
             </div>
 
+            <div className="px-6 pt-4 space-y-3">
+              <label className="flex items-start gap-3 rounded-md border border-gray-200 px-3 py-3">
+                <input
+                  type="checkbox"
+                  checked={wantsTestDrive}
+                  onChange={(e) => {
+                    setWantsTestDrive(e.target.checked);
+                    if (!e.target.checked) {
+                      setPreferredTestDriveTime('');
+                    }
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brandSecondary focus:ring-brandSecondary"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-gray-900">I’d like to schedule a test drive</span>
+                  <span className="block text-sm text-gray-500">Share a preferred time and the dealership can confirm availability.</span>
+                </span>
+              </label>
+
+              {wantsTestDrive && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Preferred test drive time
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={preferredTestDriveTime}
+                    onChange={(e) => setPreferredTestDriveTime(e.target.value)}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-brandSecondary focus:border-brandSecondary"
+                  />
+                </div>
+              )}
+            </div>
+
             {isDebug && (
               <div className="mx-6 mt-4 p-3 border border-dashed border-orange-300 bg-orange-50 rounded-md">
                 <div className="flex items-center gap-1.5 mb-2">
@@ -145,11 +193,11 @@ export const QuoteConfirmModal = ({
               </Button>
               <Button
                 onClick={handleSubmit}
-                disabled={loading}
+                disabled={loading || (wantsTestDrive && !preferredTestDriveTime)}
                 className="h-10 px-5 bg-brandSecondary hover:bg-brandSecondary/90 text-white text-sm font-medium"
               >
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {loading ? 'Sending...' : 'Reserve Build'}
+                {loading ? 'Sending...' : 'Move Forward'}
               </Button>
             </div>
           </>

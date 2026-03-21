@@ -3,11 +3,17 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 import { MessageSquare, SendHorizontal } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 
 const BOOTSTRAP_MESSAGE =
   'Start the consultation proactively. Greet the shopper briefly, ask one short question about their style, and begin guiding them toward a final decision across paint, interior, and driver assistance.';
+const HIGHLIGHT_MESSAGE_PREFIX = 'The shopper just tapped';
+
+function buildHighlightMessage(highlight: { label: string; value: string }) {
+  return `${HIGHLIGHT_MESSAGE_PREFIX} "${highlight.value}" under "${highlight.label}" in the spec highlights. Briefly explain what this feature means on this car, why it matters in everyday driving, and how it fits the current build. Keep it concise and helpful.`;
+}
 
 export interface SpecChatOption {
   type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
@@ -22,13 +28,23 @@ interface AurixConciergeChatProps {
   vehicleName: string;
   availableSpecs: SpecChatOption[];
   onApplySpec: (type: SpecChatOption['type'], sku: string) => void;
+  offerPreview: {
+    estimatedTotal: number;
+    estimatedTotalFormatted: string;
+    selectedOptions: Array<{ type: SpecChatOption['type']; name: string; sku: string }>;
+  };
+  highlightPrompt?: {
+    id: string;
+    label: string;
+    value: string;
+  } | null;
 }
 
 interface SpecToolPart {
-  type: 'tool-set_vehicle_spec';
+  type: 'tool-set_vehicle_spec' | 'tool-move_to_offer';
   toolCallId: string;
   state: 'input-streaming' | 'input-available' | 'output-available' | 'output-error' | 'output-denied';
-  input?: { type?: SpecChatOption['type']; sku?: string };
+  input?: { type?: SpecChatOption['type']; sku?: string; summary?: string };
   output?: unknown;
 }
 
@@ -133,10 +149,15 @@ export function AurixConciergeChat({
   vehicleName,
   availableSpecs,
   onApplySpec,
+  offerPreview,
+  highlightPrompt,
 }: AurixConciergeChatProps) {
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const bootstrappedRef = useRef(false);
+  const lastHighlightIdRef = useRef<string | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const transport = useMemo(
     () =>
@@ -176,9 +197,18 @@ export function AurixConciergeChat({
     void sendMessage({ text: BOOTSTRAP_MESSAGE });
   }, [availableSpecs.length, isBusy, messages.length, sendMessage]);
 
+  useEffect(() => {
+    if (!highlightPrompt || isBusy) return;
+    if (lastHighlightIdRef.current === highlightPrompt.id) return;
+
+    lastHighlightIdRef.current = highlightPrompt.id;
+    void sendMessage({ text: buildHighlightMessage(highlightPrompt) });
+  }, [highlightPrompt, isBusy, sendMessage]);
+
   const visibleMessages = messages.filter((message) => {
     if (message.role !== 'user') return true;
-    return getMessageText(message) !== BOOTSTRAP_MESSAGE;
+    const text = getMessageText(message);
+    return text !== BOOTSTRAP_MESSAGE && !text.startsWith(HIGHLIGHT_MESSAGE_PREFIX);
   });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -265,6 +295,54 @@ export function AurixConciergeChat({
                         });
                       }}
                     />
+                  );
+                }
+
+                if (part.type === 'tool-move_to_offer') {
+                  const toolPart = part as unknown as SpecToolPart;
+                  const handoffSummary = typeof toolPart.input?.summary === 'string' ? toolPart.input.summary : '';
+
+                  return (
+                    <div
+                      key={toolPart.toolCallId}
+                      className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3"
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">Offer ready</p>
+                      {handoffSummary ? (
+                        <p className="mt-2 text-sm leading-6 text-slate-700">{handoffSummary}</p>
+                      ) : null}
+                      <p className="mt-2 text-sm font-medium text-slate-900">
+                        Estimated total: {offerPreview.estimatedTotalFormatted}
+                      </p>
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addToolOutput({
+                              tool: 'move_to_offer',
+                              toolCallId: toolPart.toolCallId,
+                              output: {
+                                status: 'opened',
+                                estimatedTotal: offerPreview.estimatedTotalFormatted,
+                              },
+                            });
+
+                            navigate(`/quote${location.search}`, {
+                              state: {
+                                conciergeOfferPreview: {
+                                  summary: handoffSummary,
+                                  estimatedTotal: offerPreview.estimatedTotalFormatted,
+                                  selectedOptions: offerPreview.selectedOptions,
+                                },
+                              },
+                            });
+                          }}
+                          className="rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-600"
+                        >
+                          Open offer
+                        </button>
+                      </div>
+                    </div>
                   );
                 }
 

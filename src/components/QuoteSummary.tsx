@@ -171,7 +171,7 @@ export const QuoteSummary = ({
             onClick={onConfirm}
             className="w-full h-12 bg-brandSecondary hover:bg-brandSecondary/90 text-white text-sm font-medium"
           >
-            Reserve This Build
+            Move Forward
           </Button>
         </div>
       )}

@@ -219,7 +219,7 @@ export const OptionsPanel = ({
     <div className="flex flex-col h-full">
       {/* Scrollable content area */}
       <div className="flex-1 overflow-y-auto px-8 pt-8 pb-8">
-        <h2 className="text-lg font-semibold uppercase tracking-wide mb-6">Configure Your Car</h2>
+        <h2 className="text-lg font-semibold uppercase tracking-wide mb-2">Configure Your Car</h2>
 
         {/* Accordion sections from product categories */}
         <div className="space-y-0">
