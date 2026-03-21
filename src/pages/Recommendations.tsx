@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, MessageCircle, RotateCcw, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
@@ -49,6 +49,13 @@ type NarrowingStage = {
 type SelectionRecord = {
   stageTitle: string;
   label: string;
+};
+
+type CriterionKey = keyof Recommendation['compare'];
+
+type CriterionPrompt = {
+  id: string;
+  text: string;
 };
 
 const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>> = {
@@ -319,6 +326,15 @@ const COMPARISON_ROWS: Array<{ key: keyof Recommendation['compare']; label: stri
   { key: 'ownershipPath', label: 'Ownership path' },
 ];
 
+const CARD_EVALUATION_ROWS: Array<{ key: keyof Recommendation['compare']; label: string }> = [
+  { key: 'budgetFit', label: 'Budget fit' },
+  { key: 'range', label: 'Range / powertrain' },
+  { key: 'ownershipPath', label: 'Ownership path' },
+];
+
+const buildCriterionQuestion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) =>
+  `Tell me more about ${row.label.toLowerCase()} for the ${recommendation.name}.`;
+
 const getProfilePhrase = <K extends keyof CustomerProfileDraft>(profile: CustomerProfileDraft, key: K) =>
   PROFILE_LABELS[key][profile[key] || ''] ?? '';
 
@@ -358,9 +374,8 @@ const RecommendationsScreen = () => {
   const [currentStageKey, setCurrentStageKey] = useState<string | null>('focus');
   const [visibleRecommendationIds, setVisibleRecommendationIds] = useState(RECOMMENDATIONS.map((item) => item.id));
   const [selections, setSelections] = useState<SelectionRecord[]>([]);
-  const [lastSelectedLabel, setLastSelectedLabel] = useState('');
-  const [lastFreeformMessage, setLastFreeformMessage] = useState('');
-  const [freeformPrompt, setFreeformPrompt] = useState('');
+  const [pendingChatPrompt, setPendingChatPrompt] = useState<CriterionPrompt | null>(null);
+  const chatPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isHydrated && !isComplete) {
@@ -368,23 +383,15 @@ const RecommendationsScreen = () => {
     }
   }, [isComplete, isHydrated, location.search, navigate]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const currentStage = useMemo(
     () => NARROWING_STAGES.find((stage) => stage.key === currentStageKey) ?? null,
     [currentStageKey],
   );
   const isComparisonMode = visibleRecommendationIds.length === 3 || currentStageKey === null;
-
-  useEffect(() => {
-    if (!lastSelectedLabel || isComparisonMode) return;
-    const timer = window.setTimeout(() => setLastSelectedLabel(''), 900);
-    return () => window.clearTimeout(timer);
-  }, [isComparisonMode, lastSelectedLabel]);
-
-  useEffect(() => {
-    if (!lastFreeformMessage || isComparisonMode) return;
-    const timer = window.setTimeout(() => setLastFreeformMessage(''), 1600);
-    return () => window.clearTimeout(timer);
-  }, [isComparisonMode, lastFreeformMessage]);
 
   const visibleRecommendations = useMemo(() => {
     const ordering = new Map(RECOMMENDATIONS.map((item, index) => [item.id, index]));
@@ -414,59 +421,50 @@ const RecommendationsScreen = () => {
   };
 
   const handleStageOption = (option: StageOption) => {
-    setLastSelectedLabel(option.label);
-    setLastFreeformMessage('');
-    setFreeformPrompt('');
     setSelections((current) => [...current, { stageTitle: currentStage?.title ?? 'Clarification', label: option.label }]);
     setVisibleRecommendationIds(option.nextRecommendationIds);
     setCurrentStageKey(null);
+    setPendingChatPrompt({
+      id: `stage-${option.id}-${Date.now()}`,
+      text: option.label,
+    });
   };
 
   const handleTypedMessage = (message: string) => {
-    setLastSelectedLabel('');
-    setLastFreeformMessage(message);
-
     const matchedOption = matchStageOptionFromMessage(message, currentStage);
     if (matchedOption) {
       handleStageOption(matchedOption);
       return;
     }
 
-    setFreeformPrompt('I can use that. To narrow the shortlist reliably, pick the closest option below or rephrase with words like value, EV, executive, or premium.');
+    setPendingChatPrompt({
+      id: `message-${Date.now()}`,
+      text: message,
+    });
   };
 
   const handleReset = () => {
     setCurrentStageKey('focus');
     setVisibleRecommendationIds(RECOMMENDATIONS.map((item) => item.id));
     setSelections([]);
-    setLastSelectedLabel('');
-    setLastFreeformMessage('');
-    setFreeformPrompt('');
+    setPendingChatPrompt({
+      id: `reset-${Date.now()}`,
+      text: 'Let’s restart from the full recommendation slate.',
+    });
   };
 
-  const aiMessage = useMemo(() => {
-    const intro = `I started with ${RECOMMENDATIONS.length} real recommendations shaped by the profile: ${personaSummary}`;
-
-    if (isComparisonMode) {
-      return `${intro} We are down to three finalists. Compare the tradeoffs on the right, then open the model that feels most aligned.`;
-    }
-
-    if (!currentStage) {
-      return intro;
-    }
-
-    return `${currentStage.prompt} ${freeformPrompt || 'Reply in your own words and I will narrow the shortlist.'}`;
-  }, [currentStage, freeformPrompt, isComparisonMode, personaSummary]);
+  const handleAskAboutCriterion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) => {
+    setPendingChatPrompt({
+      id: `${recommendation.id}-${row.key}`,
+      text: buildCriterionQuestion(recommendation, row),
+    });
+    window.requestAnimationFrame(() => {
+      chatPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const getHeroImage = (modelSlug: string) =>
     DEMO_MODELS.find((model) => model.slug === modelSlug)?.heroImage ?? DEMO_MODELS[0]?.heroImage;
-
-  const introMessage = useMemo(
-    () =>
-      `I’ve already lined up ${RECOMMENDATIONS.length} strong matches based on your profile: ${personaSummary} I’ll narrow them by asking one focused question at a time.`,
-    [personaSummary],
-  );
-
   if (!isHydrated || !isComplete) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#f4efe7_0%,#ebf0f4_48%,#d6dee6_100%)]">
@@ -531,15 +529,31 @@ const RecommendationsScreen = () => {
               : 'xl:grid-cols-[460px_minmax(0,1fr)]'
           }`}
         >
-          <aside className="flex flex-col gap-3 self-start xl:mt-2">
+          <aside className="flex flex-col gap-3 self-start xl:sticky xl:top-4 xl:mt-2 xl:max-h-[calc(100vh-2rem)]">
             <div
-              className="rounded-[24px] p-5 shadow-[0_24px_80px_rgba(20,30,40,0.08)]"
+              ref={chatPanelRef}
+              className="rounded-[24px] p-5 shadow-[0_24px_80px_rgba(20,30,40,0.08)] xl:flex-1 xl:min-h-0"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)' }}
             >
               <RecommendationsConciergeChat
-                introMessage={introMessage}
-                assistantMessage={aiMessage}
-                userMessage={lastFreeformMessage || lastSelectedLabel || undefined}
+                personaSummary={personaSummary}
+                currentStage={
+                  currentStage
+                    ? {
+                        title: currentStage.title,
+                        prompt: currentStage.prompt,
+                        helper: currentStage.helper,
+                        options: currentStage.options.map((option) => ({
+                          label: option.label,
+                          hint: option.hint,
+                        })),
+                      }
+                    : null
+                }
+                isComparisonMode={isComparisonMode}
+                visibleRecommendations={visibleRecommendations}
+                selections={selections}
+                pendingPrompt={pendingChatPrompt}
                 onSendMessage={handleTypedMessage}
               />
             </div>
@@ -632,6 +646,37 @@ const RecommendationsScreen = () => {
 
                         <p className="mt-4 text-sm leading-6 text-brandSecondary/72">{summary}</p>
 
+                        <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                          <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                            Evaluated on the same 3 criteria
+                          </p>
+                          <div className="mt-3 grid gap-3">
+                            {CARD_EVALUATION_ROWS.map((row) => (
+                              <div
+                                key={row.key}
+                                className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                              >
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                    {row.label}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAskAboutCriterion(recommendation, row)}
+                                    aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                    className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                  >
+                                    <MessageCircle className="h-4 w-4" />
+                                  </button>
+                                </div>
+                                <div className="text-sm leading-6 text-brandSecondary/76">
+                                  {recommendation.compare[row.key]}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
                         <div className="mt-4 rounded-[20px] bg-brandSecondary/[0.035] p-4">
                           <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
                             <Sparkles className="h-4 w-4 text-brandHighlight-500" />
@@ -668,6 +713,39 @@ const RecommendationsScreen = () => {
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
+                          <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                            <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                              Evaluated on the same 3 criteria
+                            </p>
+                            <div className="mt-3 grid gap-3">
+                              {CARD_EVALUATION_ROWS.map((row) => (
+                                <div
+                                  key={row.key}
+                                  className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                      {row.label}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleAskAboutCriterion(recommendation, row);
+                                      }}
+                                      aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                      className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                    >
+                                      <MessageCircle className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                  <div className="text-sm leading-6 text-brandSecondary/76">
+                                    {recommendation.compare[row.key]}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
 
                         <div className="divide-y divide-brandSecondary/8">
@@ -745,6 +823,39 @@ const RecommendationsScreen = () => {
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
+                          <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                            <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                              Evaluated on the same 3 criteria
+                            </p>
+                            <div className="mt-3 grid gap-3">
+                              {CARD_EVALUATION_ROWS.map((row) => (
+                                <div
+                                  key={row.key}
+                                  className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                      {row.label}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleAskAboutCriterion(recommendation, row);
+                                      }}
+                                      aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                      className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                    >
+                                      <MessageCircle className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                  <div className="text-sm leading-6 text-brandSecondary/76">
+                                    {recommendation.compare[row.key]}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </button>
 
                         {COMPARISON_ROWS.map((row, rowIndex) => (
