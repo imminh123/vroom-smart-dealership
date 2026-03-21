@@ -3,7 +3,7 @@ import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
-import { RecommendationChatInterface } from '@/components/RecommendationChatInterface';
+import { RecommendationsConciergeChat } from '@/components/recommendations/RecommendationsConciergeChat';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -345,33 +345,27 @@ const RecommendationsScreen = () => {
   };
 
   const aiMessage = useMemo(() => {
-    const intro = `I started with **four real recommendations** shaped by the profile: ${personaSummary}`;
+    const intro = `I started with four real recommendations shaped by the profile: ${personaSummary}`;
 
     if (isComparisonMode) {
-      return `${intro}\n\nWe are down to **three finalists**. The right side has switched into a column comparison so the buyer can compare tradeoffs at a glance.`;
+      return `${intro} We are down to three finalists. Compare the tradeoffs on the right, then open the model that feels most aligned.`;
     }
 
     if (!currentStage) {
       return intro;
     }
 
-    return `${intro}\n\n${currentStage.prompt}\n\n${freeformPrompt || currentStage.helper}`;
+    return `${currentStage.prompt} ${freeformPrompt || 'Reply in your own words and I will narrow the shortlist.'}`;
   }, [currentStage, freeformPrompt, isComparisonMode, personaSummary]);
-
-  const quickReplies = useMemo(
-    () =>
-      currentStage
-        ? currentStage.options.map((option) => ({
-            id: option.id,
-            label: option.label,
-            hint: option.hint,
-          }))
-        : [],
-    [currentStage],
-  );
 
   const getHeroImage = (modelSlug: string) =>
     DEMO_MODELS.find((model) => model.slug === modelSlug)?.heroImage ?? DEMO_MODELS[0]?.heroImage;
+
+  const introMessage = useMemo(
+    () =>
+      `I’ve already lined up four strong matches based on your profile: ${personaSummary} I’ll narrow them by asking one focused question at a time.`,
+    [personaSummary],
+  );
 
   if (!isHydrated || !isComplete) {
     return (
@@ -442,17 +436,10 @@ const RecommendationsScreen = () => {
               className="rounded-[24px] p-5 shadow-[0_24px_80px_rgba(20,30,40,0.08)]"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)' }}
             >
-              <RecommendationChatInterface
-                aiMessage={aiMessage}
+              <RecommendationsConciergeChat
+                introMessage={introMessage}
+                assistantMessage={aiMessage}
                 userMessage={lastFreeformMessage || lastSelectedLabel || undefined}
-                showUserMessage={Boolean(lastFreeformMessage || lastSelectedLabel)}
-                quickReplies={isComparisonMode ? [] : quickReplies}
-                onQuickReply={(id) => {
-                  const selectedOption = currentStage?.options.find((option) => option.id === id);
-                  if (selectedOption) {
-                    handleStageOption(selectedOption);
-                  }
-                }}
                 onSendMessage={handleTypedMessage}
               />
             </div>
