@@ -14,7 +14,7 @@ const SPECS: SpecHighlight[] = [
   { id: 'airbags',    icon: Shield,      label: 'Airbags',      value: '8 Total',            video: VIDEO_MAP.overview  },
   { id: 'cabin',      icon: Layers,      label: 'Glass Roof',   value: 'Panoramic',          video: VIDEO_MAP.interior  },
   { id: 'camera',     icon: ScanLine,    label: '360° Camera',  value: 'Surround View',      video: VIDEO_MAP.camera360 },
-  { id: 'range',      icon: Zap,         label: 'Range',        value: '410 mi',             video: VIDEO_MAP.overview  },
+  { id: 'range',      icon: Zap,         label: 'Range',        value: '660 km',             video: VIDEO_MAP.overview  },
 ];
 
 interface SpecHighlightsProps {
