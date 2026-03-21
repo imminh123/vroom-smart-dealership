@@ -50,7 +50,11 @@ export const Specifications = () => {
 
   const handleToggleOption = (sku: string) => {
     toggleOption(sku);
-    // Video/info display is handled by OptionsPanel via onOptionSelected
+
+    if (productData?.options[sku]) {
+      const optionName = getLocalizedText(productData.options[sku].name);
+      handleOptionSelected(optionName, sku);
+    }
   };
 
   const handleSelectInGroup = (groupId: string, sku: string | null) => {

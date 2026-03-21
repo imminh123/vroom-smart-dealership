@@ -374,6 +374,14 @@ export function AurixConciergeChat({
           <textarea
             value={input}
             onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                if (!isBusy && input.trim()) {
+                  void handleSubmit(event as unknown as FormEvent<HTMLFormElement>);
+                }
+              }
+            }}
             placeholder="Ask for a recommendation or a specific change..."
             rows={1}
             disabled={isBusy}
