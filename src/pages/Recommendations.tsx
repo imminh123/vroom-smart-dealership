@@ -6,6 +6,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { CarIllustration } from '@/components/CarIllustration';
 import { RecommendationChatInterface } from '@/components/RecommendationChatInterface';
 import { Button } from '@/components/ui/button';
+import { trackEvent } from '@/lib/analytics';
 import { useProfile } from '@/contexts/ProfileContext';
 import type { CustomerProfileDraft } from '@/types/customerProfile';
 
@@ -452,6 +453,12 @@ const COMPARISON_ROWS: Array<{ key: keyof Recommendation['compare']; label: stri
   { key: 'ownershipPath', label: 'Ownership path' },
 ];
 
+const MODEL_SLUG_BY_NAME: Record<string, string> = {
+  'Aurix Nova RS': 'nova-rs',
+  'Aurix Eclipse GT': 'eclipse-gt',
+  'Aurix Atlas Touring': 'atlas-touring',
+};
+
 const getProfilePhrase = <K extends keyof CustomerProfileDraft>(profile: CustomerProfileDraft, key: K) =>
   PROFILE_LABELS[key][profile[key] || ''] ?? '';
 
@@ -548,6 +555,31 @@ const RecommendationsScreen = () => {
       `${getProfilePhrase(profile, 'lifeStage')}, ${getProfilePhrase(profile, 'drivingMix')}, and a focus on ${getProfilePhrase(profile, 'financeIntent')}.`,
     [profile],
   );
+
+  const buildCustomizationPath = (recommendation: Recommendation) => {
+    const modelSlug = MODEL_SLUG_BY_NAME[recommendation.name];
+    const params = new URLSearchParams(location.search);
+
+    if (modelSlug) {
+      params.set('model', modelSlug);
+    }
+
+    const query = params.toString();
+    return `/specifications${query ? `?${query}` : ''}`;
+  };
+
+  const handleCustomizeRecommendation = (recommendation: Recommendation) => {
+    const modelSlug = MODEL_SLUG_BY_NAME[recommendation.name];
+
+    trackEvent('recommendation_customize_selected', {
+      recommendationId: recommendation.id,
+      recommendationName: recommendation.name,
+      recommendationTrim: recommendation.trim,
+      modelSlug,
+    });
+
+    navigate(buildCustomizationPath(recommendation));
+  };
 
   const handleStageOption = (option: StageOption) => {
     setLastSelectedLabel(option.label);
@@ -799,9 +831,11 @@ const RecommendationsScreen = () => {
                     const summary = buildRecommendationSummary(recommendation, profile, selections);
 
                     return (
-                      <section
+                      <button
                         key={recommendation.id}
-                        className="overflow-hidden rounded-[28px] border border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)]"
+                        type="button"
+                        onClick={() => handleCustomizeRecommendation(recommendation)}
+                        className="overflow-hidden rounded-[28px] border border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brandSecondary/18 hover:shadow-[0_18px_45px_rgba(20,30,40,0.08)]"
                       >
                         <div className="border-b border-brandSecondary/8 px-5 pb-5 pt-5">
                           <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
@@ -832,12 +866,17 @@ const RecommendationsScreen = () => {
                         </div>
 
                         <div className="border-t border-brandSecondary/8 px-5 py-4">
-                          <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
-                            <Check className="h-4 w-4 text-emerald-600" />
-                            Finalist for the current buyer brief
+                          <div className="flex items-center justify-between gap-3 text-sm font-medium text-brandSecondary">
+                            <div className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-emerald-600" />
+                              Finalist for the current buyer brief
+                            </div>
+                            <span className="text-xs uppercase tracking-[0.2em] text-brandSecondary/56">
+                              Customize model
+                            </span>
                           </div>
                         </div>
-                      </section>
+                      </button>
                     );
                   })}
                 </div>
@@ -865,12 +904,21 @@ const RecommendationsScreen = () => {
 
                     return (
                       <section key={recommendation.id} className="contents">
-                        <div
-                          className="rounded-t-[28px] border-x border-t border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 pb-5 pt-5"
+                        <button
+                          type="button"
+                          onClick={() => handleCustomizeRecommendation(recommendation)}
+                          className="rounded-t-[28px] border-x border-t border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 pb-5 pt-5 text-left transition-all duration-200 hover:border-brandSecondary/18 hover:bg-white"
                           style={{ gridColumn, gridRow: 1 }}
                         >
-                          <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
-                          <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
+                              <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
+                            </div>
+                            <span className="rounded-full border border-brandSecondary/10 bg-brandSecondary/5 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-brandSecondary/62">
+                              Customize
+                            </span>
+                          </div>
                           <div className="mt-4">
                             <CarIllustration
                               paint={recommendation.paints}
@@ -881,7 +929,7 @@ const RecommendationsScreen = () => {
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
-                        </div>
+                        </button>
 
                         {COMPARISON_ROWS.map((row, rowIndex) => (
                           <div
@@ -893,15 +941,22 @@ const RecommendationsScreen = () => {
                           </div>
                         ))}
 
-                        <div
-                          className="rounded-b-[28px] border-x border-b border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 py-4"
+                        <button
+                          type="button"
+                          onClick={() => handleCustomizeRecommendation(recommendation)}
+                          className="rounded-b-[28px] border-x border-b border-brandSecondary/8 bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fa_100%)] px-5 py-4 text-left transition-all duration-200 hover:border-brandSecondary/18 hover:bg-white"
                           style={{ gridColumn, gridRow: 9 }}
                         >
-                          <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
-                            <Check className="h-4 w-4 text-emerald-600" />
-                            Finalist for the current buyer brief
+                          <div className="flex items-center justify-between gap-3 text-sm font-medium text-brandSecondary">
+                            <div className="flex items-center gap-2">
+                              <Check className="h-4 w-4 text-emerald-600" />
+                              Finalist for the current buyer brief
+                            </div>
+                            <span className="text-xs uppercase tracking-[0.2em] text-brandSecondary/56">
+                              Customize model
+                            </span>
                           </div>
-                        </div>
+                        </button>
                       </section>
                     );
                   })}
