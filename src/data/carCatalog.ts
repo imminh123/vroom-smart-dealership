@@ -394,6 +394,371 @@ const VEHICLES: VehicleCatalogSpec[] = [
     ],
     selectedSkus: ['EC40-TWIN-MOTOR'],
   },
+  {
+    slug: 'lynkco-01',
+    brand: 'Lynk & Co',
+    productSku: 'TASCO-LYNKCO-01',
+    productName: 'Lynk & Co 01',
+    tagline: 'Premium city SUV with published dual-trim pricing, strong active safety coverage, and an easy everyday footprint.',
+    summary:
+      'The official Lynk & Co Vietnam page positions the 01 as a city SUV balancing performance, safety technology, and daily usability, with 215 hp, 325 Nm, Aisin 8-speed automatic hardware, and up to 23 ADAS functions.',
+    dealerName: 'Lynk & Co Vietnam / Greenlynk / Tasco Auto',
+    bodyStyle: 'Premium city SUV',
+    priceLabel: '919.000.000 - 999.000.000 VND',
+    heroImage: '/vehicles/lynkco-01.png',
+    sourceUrls: ['https://lynkco.com.vn/en/lynk-co-01-en', 'https://lynkco.com.vn/en'],
+    headlineSpecs: [
+      { label: 'Power', value: '215 hp' },
+      { label: 'Torque', value: '325 Nm' },
+      { label: 'ADAS', value: '23 functions' },
+    ],
+    recommendation: {
+      budgetFit: ['700m-1b', '1b-1_5b'],
+      primaryUse: ['commuting', 'family', 'status'],
+      drivingMix: ['mostly-city', 'balanced'],
+      financeIntent: ['bank-loan', 'monthly-payment', 'compare-options'],
+      lifeStage: ['young-professional', 'growing-family', 'executive-owner'],
+      strengths: ['Strong safety count', 'Usable premium SUV size', 'Well-priced two-trim ladder'],
+    },
+    basePrice: 919_000_000,
+    standardEquipment: [
+      {
+        title: 'Driving Hardware',
+        items: [
+          '215 hp and 325 Nm published output',
+          'Aisin 8-speed automatic transmission',
+          'City-SUV packaging for daily commuting and family use',
+        ],
+      },
+      {
+        title: 'Cabin Tech',
+        items: [
+          '12.3-inch driver display and 12.8-inch floating center touchscreen',
+          'Apple CarPlay and Android Auto',
+          'Lynk & Co 2.0 infotainment backed by dual Qualcomm Snapdragon 820A chips',
+        ],
+      },
+      {
+        title: 'Safety & Structure',
+        items: [
+          'Up to 23 ADAS functions',
+          '540-degree panoramic camera with underbody view',
+          'High-strength steel and aluminum-heavy body structure',
+        ],
+      },
+    ],
+    selectGroups: [
+      {
+        id: 'version',
+        name: 'Official Version',
+        options: [
+          {
+            sku: 'LYNKCO01-HYPER',
+            name: 'Lynk & Co 01 Hyper',
+            price: 0,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 919.000.000 VND.',
+            defaultOption: true,
+          },
+          {
+            sku: 'LYNKCO01-HYPER-PRO',
+            name: 'Lynk & Co 01 Hyper Pro | Louder',
+            price: 80_000_000,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 999.000.000 VND.',
+          },
+        ],
+      },
+    ],
+    selectedSkus: ['LYNKCO01-HYPER-PRO'],
+  },
+  {
+    slug: 'lynkco-03-plus',
+    brand: 'Lynk & Co',
+    productSku: 'TASCO-LYNKCO-03PLUS',
+    productName: 'Lynk & Co 03+',
+    tagline: 'High-performance sports sedan with race-led character, carbon-fiber detailing, and all-wheel-drive hardware.',
+    summary:
+      'Lynk & Co Vietnam presents the 03+ as a performance sedan for driving enthusiasts, pairing 261 hp, 380 Nm, 22 ADAS functions, a Drive-E turbo engine story, and sixth-generation BorgWarner all-wheel drive.',
+    dealerName: 'Lynk & Co Vietnam / Greenlynk / Tasco Auto',
+    bodyStyle: 'Performance sedan',
+    priceLabel: 'From 1.899.000.000 VND',
+    heroImage: '/vehicles/lynkco-03-plus.png',
+    sourceUrls: ['https://lynkco.com.vn/en/lynk-co-03-en', 'https://lynkco.com.vn/en'],
+    headlineSpecs: [
+      { label: 'Power', value: '261 hp' },
+      { label: 'Torque', value: '380 Nm' },
+      { label: 'Driveline', value: 'AWD' },
+    ],
+    recommendation: {
+      budgetFit: ['1_5b-plus'],
+      primaryUse: ['status', 'business', 'adventure'],
+      drivingMix: ['balanced', 'mostly-highway', 'weekend-trips'],
+      financeIntent: ['cash', 'bank-loan'],
+      lifeStage: ['young-professional', 'executive-owner'],
+      strengths: ['Only dedicated sports sedan here', 'Carbon-fiber visual drama', 'AWD performance identity'],
+    },
+    basePrice: 1_899_000_000,
+    standardEquipment: [
+      {
+        title: 'Performance Focus',
+        items: [
+          '261 hp and 380 Nm published output',
+          '2.0TD T5 EVO Drive-E turbocharged engine story',
+          'Sixth-generation BorgWarner all-wheel-drive system',
+        ],
+      },
+      {
+        title: 'Track-Led Design',
+        items: [
+          'Carbon-fiber aeropack details',
+          'Dual exhaust layout and aerodynamic rear spoiler',
+          'Sport-focused body treatment unique to the 03+',
+        ],
+      },
+      {
+        title: 'Driver Support',
+        items: [
+          '22 advanced driver-assistance functions',
+          '360-degree panoramic camera with underbody view',
+          'AEB-based active safety support',
+        ],
+      },
+    ],
+    selectGroups: [
+      {
+        id: 'version',
+        name: 'Official Version',
+        options: [
+          {
+            sku: 'LYNKCO03PLUS',
+            name: 'Lynk & Co 03+',
+            price: 0,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 1.899.000.000 VND.',
+            defaultOption: true,
+          },
+        ],
+      },
+    ],
+    selectedSkus: ['LYNKCO03PLUS'],
+  },
+  {
+    slug: 'lynkco-06',
+    brand: 'Lynk & Co',
+    productSku: 'TASCO-LYNKCO-06',
+    productName: 'Lynk & Co 06',
+    tagline: 'Compact urban SUV with youthful styling, a low published entry point, and a stronger safety stack in the upper trim.',
+    summary:
+      'The official Vietnam page frames the 06 as a younger urban SUV, combining 178 hp, 290 Nm, a Volvo-developed 7-speed wet dual-clutch transmission, and a two-step trim ladder that starts well below 700 million VND.',
+    dealerName: 'Lynk & Co Vietnam / Greenlynk / Tasco Auto',
+    bodyStyle: 'Compact urban SUV',
+    priceLabel: '679.000.000 - 739.000.000 VND',
+    heroImage: '/vehicles/lynkco-06.png',
+    sourceUrls: ['https://lynkco.com.vn/en/lynk-co-06-en', 'https://lynkco.com.vn/en'],
+    headlineSpecs: [
+      { label: 'Power', value: '178 hp' },
+      { label: 'Torque', value: '290 Nm' },
+      { label: 'ADAS', value: '17 functions' },
+    ],
+    recommendation: {
+      budgetFit: ['under-700m', '700m-1b'],
+      primaryUse: ['commuting', 'status'],
+      drivingMix: ['mostly-city', 'balanced'],
+      financeIntent: ['bank-loan', 'monthly-payment', 'compare-options'],
+      lifeStage: ['first-time-buyer', 'young-professional'],
+      strengths: ['Lowest-cost premium-badged entry', 'Youthful city footprint', 'Upgraded safety in Hyper Pro trim'],
+    },
+    basePrice: 679_000_000,
+    standardEquipment: [
+      {
+        title: 'Powertrain',
+        items: [
+          '178 hp and 290 Nm published output',
+          'Volvo-developed 7-speed wet dual-clutch transmission',
+          'Compact SUV sizing for dense urban use',
+        ],
+      },
+      {
+        title: 'Cabin Tech',
+        items: [
+          '10.25-inch driver display and 12.3-inch floating center touchscreen',
+          'One-piece sporty front seats',
+          'Premium-material, youth-focused interior layout',
+        ],
+      },
+      {
+        title: 'Safety & Driver Assist',
+        items: [
+          '17 ADAS functions',
+          '540-degree camera support with rear parking sensors',
+          'Adaptive cruise and AEB in the safety story',
+        ],
+      },
+    ],
+    selectGroups: [
+      {
+        id: 'version',
+        name: 'Official Version',
+        options: [
+          {
+            sku: 'LYNKCO06-CORE-PLUS',
+            name: 'Lynk & Co 06 Core Plus',
+            price: 0,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 679.000.000 VND.',
+            defaultOption: true,
+          },
+          {
+            sku: 'LYNKCO06-HYPER-PRO',
+            name: 'Lynk & Co 06 Hyper Pro',
+            price: 60_000_000,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 739.000.000 VND.',
+          },
+        ],
+      },
+    ],
+    selectedSkus: ['LYNKCO06-HYPER-PRO'],
+  },
+  {
+    slug: 'lynkco-08-emp',
+    brand: 'Lynk & Co',
+    productSku: 'TASCO-LYNKCO-08EMP',
+    productName: 'Lynk & Co 08 EM-P',
+    tagline: 'Long-range premium PHEV SUV with a strong all-electric story, flagship cabin features, and public Vietnam pricing from 1.299 billion VND.',
+    summary:
+      'The official Lynk & Co Vietnam product page positions the 08 EM-P as a next-generation PHEV SUV with 345 hp, 580 Nm, a 39.6 kWh CATL NCM battery, up to 200 km all-electric range, and a published maximum travel distance of 1,400 km++.',
+    dealerName: 'Lynk & Co Vietnam / Greenlynk / Tasco Auto',
+    bodyStyle: 'Premium PHEV SUV',
+    priceLabel: 'From 1.299.000.000 VND',
+    heroImage: '/vehicles/lynkco-08-emp.png',
+    sourceUrls: [
+      'https://lynkco.com.vn/en/lynk-co-08-em-p-en',
+      'https://lynkco.com.vn/en/lynk-co-08-em-p-chinh-thuc-ra-mat-tai-viet-nam-suv-phev-cao-cap-voi-cong-nghe-em-p-super-hybrid-tien-phong-1',
+    ],
+    headlineSpecs: [
+      { label: 'Power', value: '345 hp' },
+      { label: 'EV range', value: '200 km' },
+      { label: 'Total range', value: '1,400 km++' },
+    ],
+    recommendation: {
+      budgetFit: ['1b-1_5b', '1_5b-plus'],
+      primaryUse: ['family', 'business', 'status'],
+      drivingMix: ['balanced', 'mostly-city', 'weekend-trips'],
+      financeIntent: ['cash', 'bank-loan', 'compare-options'],
+      lifeStage: ['growing-family', 'executive-owner', 'established-family'],
+      strengths: ['Best mixed EV-and-long-trip story', 'Flagship cabin amenities', 'Strong value versus premium EVs'],
+    },
+    basePrice: 1_299_000_000,
+    standardEquipment: [
+      {
+        title: 'Hybrid Driveline',
+        items: [
+          '345 hp and 580 Nm published output',
+          'Published maximum travel distance of 1,400 km++',
+          '0-100 km/h in 6.75 seconds',
+        ],
+      },
+      {
+        title: 'Battery & Range',
+        items: [
+          '39.6 kWh CATL NCM battery pack',
+          'Up to 200 km all-electric driving range',
+          'PHEV ownership story aimed at both city EV use and long-distance travel',
+        ],
+      },
+      {
+        title: 'Cabin & Safety',
+        items: [
+          '25 active-safety features in the ADAS package',
+          'Nappa leather seats with cooling, heating, and massage functions',
+          'Integrated headrest speakers for the driver seat',
+        ],
+      },
+    ],
+    selectGroups: [
+      {
+        id: 'version',
+        name: 'Official Version',
+        options: [
+          {
+            sku: 'LYNKCO08EMP',
+            name: 'Lynk & Co 08 EM-P',
+            price: 0,
+            description: 'Official published Vietnam pricing starts from 1.299.000.000 VND, with Halo and Pro versions shown on the official product page.',
+            defaultOption: true,
+          },
+        ],
+      },
+    ],
+    selectedSkus: ['LYNKCO08EMP'],
+  },
+  {
+    slug: 'lynkco-09',
+    brand: 'Lynk & Co',
+    productSku: 'TASCO-LYNKCO-09',
+    productName: 'Lynk & Co 09',
+    tagline: 'Large premium SUV for flagship-family or business use, with a calmer cabin and a higher-end arrival experience.',
+    summary:
+      'Lynk & Co Vietnam presents the 09 as a premium large SUV, centered on spaciousness, quietness, and comprehensive safety, with 251 hp, 350 Nm, 22 ADAS functions, and a published Vietnam price of 2.199 billion VND.',
+    dealerName: 'Lynk & Co Vietnam / Greenlynk / Tasco Auto',
+    bodyStyle: 'Large premium SUV',
+    priceLabel: 'From 2.199.000.000 VND',
+    heroImage: '/vehicles/lynkco-09.png',
+    sourceUrls: ['https://lynkco.com.vn/en/lynk-co-09-en', 'https://tascoauto.com/lynk-co-center-chinh-thuc-ra-mat-tai-thanh-pho-ho-chi-minh/'],
+    headlineSpecs: [
+      { label: 'Power', value: '251 hp' },
+      { label: 'Torque', value: '350 Nm' },
+      { label: 'ADAS', value: '22 functions' },
+    ],
+    recommendation: {
+      budgetFit: ['1_5b-plus'],
+      primaryUse: ['family', 'business', 'status'],
+      drivingMix: ['balanced', 'mostly-highway', 'weekend-trips'],
+      financeIntent: ['cash', 'bank-loan'],
+      lifeStage: ['established-family', 'executive-owner'],
+      strengths: ['Largest SUV presence in the set', 'Quiet luxury cabin', 'Flagship family-and-business positioning'],
+    },
+    basePrice: 2_199_000_000,
+    standardEquipment: [
+      {
+        title: 'Flagship SUV Brief',
+        items: [
+          '251 hp and 350 Nm published output',
+          'Large premium-SUV positioning for long journeys',
+          '22-function ADAS package',
+        ],
+      },
+      {
+        title: 'Cabin Comfort',
+        items: [
+          'Luxury Nappa seating with massage function',
+          '10.25-inch driver display and 12.3-inch center touchscreen',
+          'Quiet, spacious interior focus for family and executive use',
+        ],
+      },
+      {
+        title: 'Awareness & Safety',
+        items: [
+          '360-degree panoramic camera with underbody view',
+          'AEB in the core safety stack',
+          'Premium-support ownership story through Tasco Auto’s Lynk & Co network',
+        ],
+      },
+    ],
+    selectGroups: [
+      {
+        id: 'version',
+        name: 'Official Version',
+        options: [
+          {
+            sku: 'LYNKCO09',
+            name: 'Lynk & Co 09',
+            price: 0,
+            description: 'Official published MSRP on Lynk & Co Vietnam: 2.199.000.000 VND.',
+            defaultOption: true,
+          },
+        ],
+      },
+    ],
+    selectedSkus: ['LYNKCO09'],
+  },
 ];
 
 function buildProductData(model: VehicleCatalogSpec): ProductData {

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, MessageCircle, RotateCcw, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
-import { RecommendationChatInterface } from '@/components/RecommendationChatInterface';
+import { RecommendationsConciergeChat } from '@/components/recommendations/RecommendationsConciergeChat';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -51,6 +51,13 @@ type SelectionRecord = {
   label: string;
 };
 
+type CriterionKey = keyof Recommendation['compare'];
+
+type CriterionPrompt = {
+  id: string;
+  text: string;
+};
+
 const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>> = {
   lifeStage: {
     'first-time-buyer': 'first-time buyer',
@@ -93,6 +100,26 @@ const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>>
 
 const RECOMMENDATIONS: Recommendation[] = [
   {
+    id: 'lynkco-06-urban-premium',
+    modelSlug: 'lynkco-06',
+    name: 'Lynk & Co 06',
+    trim: 'Core Plus / Hyper Pro',
+    bodyStyle: 'Compact urban SUV',
+    priceBand: '679m - 739m VND',
+    thesis: 'The 06 adds a more style-led city-SUV option below 700m, with a youthful cabin, premium-badge pull, and a meaningful step-up safety story in Hyper Pro.',
+    strengths: ['Best sub-700m premium feel', 'Youthful SUV styling', 'Strong city size'],
+    matchTags: ['budgetRange', 'drivingMix', 'lifeStage'],
+    compare: {
+      budgetFit: 'Best for buyers under 700m VND',
+      range: '1.5L turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Excellent',
+      highwayComfort: 'Good',
+      cabinFlexibility: 'Great for singles or young couples',
+      ownershipPath: 'Strong starting point for monthly-payment buyers',
+    },
+  },
+  {
     id: 'coolray-urban-value',
     modelSlug: 'geely-coolray',
     name: 'Geely Coolray',
@@ -110,6 +137,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       highwayComfort: 'Good',
       cabinFlexibility: 'Best for 1-4 passengers',
       ownershipPath: 'Easy starting point for loan or monthly-payment buyers',
+    },
+  },
+  {
+    id: 'lynkco-01-balanced-suv',
+    modelSlug: 'lynkco-01',
+    name: 'Lynk & Co 01',
+    trim: 'Hyper / Hyper Pro | Louder',
+    bodyStyle: 'Premium city SUV',
+    priceBand: '919m - 999m VND',
+    thesis: 'The 01 is the balanced premium SUV in the middle of the market, bringing stronger cabin tech and a richer active-safety story than most value-led crossovers.',
+    strengths: ['Strong all-rounder', '23-function ADAS story', 'Premium SUV feel under 1b'],
+    matchTags: ['budgetRange', 'primaryUseNeed', 'financeIntent'],
+    compare: {
+      budgetFit: 'Strong near the top of the 700m-1b band',
+      range: '215 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Very good',
+      highwayComfort: 'Very good',
+      cabinFlexibility: 'Strong for couples and small families',
+      ownershipPath: 'Good fit for buyers comparing value versus premium feel',
     },
   },
   {
@@ -133,6 +180,26 @@ const RECOMMENDATIONS: Recommendation[] = [
     },
   },
   {
+    id: 'lynkco-08-hybrid-flagship',
+    modelSlug: 'lynkco-08-emp',
+    name: 'Lynk & Co 08 EM-P',
+    trim: 'Official Vietnam lineup',
+    bodyStyle: 'Premium PHEV SUV',
+    priceBand: 'From 1.299b VND',
+    thesis: 'The 08 EM-P is the smartest bridge for buyers who want EV-like city use without giving up long-distance confidence, thanks to its long all-electric range and 1,400 km++ travel story.',
+    strengths: ['Best hybrid-flex ownership path', '200 km EV range', 'High-end cabin feel'],
+    matchTags: ['budgetRange', 'drivingMix', 'financeIntent'],
+    compare: {
+      budgetFit: 'Strong in the 1b-1.5b band',
+      range: 'PHEV with 200 km EV range',
+      charging: 'Plug-in routine, but long-trip friendly',
+      cityDriving: 'Excellent',
+      highwayComfort: 'Excellent',
+      cabinFlexibility: 'Strong for family or executive use',
+      ownershipPath: 'Best for buyers torn between EV and ICE',
+    },
+  },
+  {
     id: 'monjaro-executive-suv',
     modelSlug: 'geely-monjaro',
     name: 'Geely Monjaro',
@@ -150,6 +217,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       highwayComfort: 'Excellent',
       cabinFlexibility: 'Best SUV space in the set',
       ownershipPath: 'Strong for cash or bank-loan buyers',
+    },
+  },
+  {
+    id: 'lynkco-09-premium-suv',
+    modelSlug: 'lynkco-09',
+    name: 'Lynk & Co 09',
+    trim: 'Official Vietnam configuration',
+    bodyStyle: 'Large premium SUV',
+    priceBand: 'From 2.199b VND',
+    thesis: 'The 09 is the large-premium SUV answer here, prioritizing calm long-distance comfort, bigger-cabin presence, and a more traditional flagship-family brief than the sportier entries.',
+    strengths: ['Largest SUV presence', 'Quiet flagship cabin', 'Strong executive-family fit'],
+    matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
+    compare: {
+      budgetFit: 'Best for high-confidence premium budgets',
+      range: '251 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Good for size',
+      highwayComfort: 'Excellent',
+      cabinFlexibility: 'Best for larger families or chauffeur-like use',
+      ownershipPath: 'Best for premium cash or bank-loan buyers',
     },
   },
   {
@@ -172,6 +259,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       ownershipPath: 'Best for confident premium buyers',
     },
   },
+  {
+    id: 'lynkco-03plus-performance',
+    modelSlug: 'lynkco-03-plus',
+    name: 'Lynk & Co 03+',
+    trim: 'Official Vietnam configuration',
+    bodyStyle: 'Performance sedan',
+    priceBand: 'From 1.899b VND',
+    thesis: 'The 03+ is the emotional-performance wildcard in the shortlist, giving buyers a true sports-sedan identity instead of another premium SUV.',
+    strengths: ['Most driver-focused option', 'AWD sports sedan', 'Strong visual presence'],
+    matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
+    compare: {
+      budgetFit: 'Premium-plus buyer territory',
+      range: '261 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Good',
+      highwayComfort: 'Very good',
+      cabinFlexibility: 'Best for buyers who prioritize driving over rear space',
+      ownershipPath: 'Best for buyers shopping with emotion and status in mind',
+    },
+  },
 ];
 
 const NARROWING_STAGES: NarrowingStage[] = [
@@ -185,25 +292,25 @@ const NARROWING_STAGES: NarrowingStage[] = [
         id: 'value-city',
         label: 'Value and city use',
         hint: 'Keep the lower-cost and urban-friendly mix.',
-        nextRecommendationIds: ['coolray-urban-value', 'ex5-smart-ev', 'monjaro-executive-suv'],
+        nextRecommendationIds: ['lynkco-06-urban-premium', 'coolray-urban-value', 'lynkco-01-balanced-suv'],
       },
       {
         id: 'ev-first',
         label: 'EV-first efficiency',
         hint: 'Bias toward electric ownership and charging convenience.',
-        nextRecommendationIds: ['ex5-smart-ev', 'ec40-premium-ev', 'coolray-urban-value'],
+        nextRecommendationIds: ['ex5-smart-ev', 'lynkco-08-hybrid-flagship', 'ec40-premium-ev'],
       },
       {
         id: 'executive-suv',
         label: 'Executive SUV comfort',
         hint: 'Keep the stronger long-distance and rear-cabin options.',
-        nextRecommendationIds: ['monjaro-executive-suv', 'ec40-premium-ev', 'ex5-smart-ev'],
+        nextRecommendationIds: ['monjaro-executive-suv', 'lynkco-09-premium-suv', 'lynkco-08-hybrid-flagship'],
       },
       {
         id: 'premium-flagship',
         label: 'Premium flagship presence',
         hint: 'Keep the most elevated and premium-feeling finalists.',
-        nextRecommendationIds: ['ec40-premium-ev', 'monjaro-executive-suv', 'ex5-smart-ev'],
+        nextRecommendationIds: ['ec40-premium-ev', 'lynkco-03plus-performance', 'lynkco-09-premium-suv'],
       },
     ],
   },
@@ -219,6 +326,15 @@ const COMPARISON_ROWS: Array<{ key: keyof Recommendation['compare']; label: stri
   { key: 'ownershipPath', label: 'Ownership path' },
 ];
 
+const CARD_EVALUATION_ROWS: Array<{ key: keyof Recommendation['compare']; label: string }> = [
+  { key: 'budgetFit', label: 'Budget fit' },
+  { key: 'range', label: 'Range / powertrain' },
+  { key: 'ownershipPath', label: 'Ownership path' },
+];
+
+const buildCriterionQuestion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) =>
+  `Tell me more about ${row.label.toLowerCase()} for the ${recommendation.name}.`;
+
 const getProfilePhrase = <K extends keyof CustomerProfileDraft>(profile: CustomerProfileDraft, key: K) =>
   PROFILE_LABELS[key][profile[key] || ''] ?? '';
 
@@ -233,9 +349,24 @@ const buildRecommendationSummary = (
   return `${base} ${motion}`;
 };
 
+const getDeterministicOffset = (seed: string) => {
+  let hash = 0;
+
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 997;
+  }
+
+  return (hash % 7) - 3;
+};
+
 const getMatchScore = (recommendation: Recommendation, profile: CustomerProfileDraft, selections: SelectionRecord[]) => {
   const profileHits = recommendation.matchTags.filter((tag) => Boolean(profile[tag])).length;
-  return Math.min(98, 76 + profileHits * 5 + selections.length * 2);
+  const profileSeed = recommendation.matchTags.map((tag) => profile[tag] || '').join('|');
+  const selectionSeed = selections.map((selection) => selection.label).join('|');
+  const scoreOffset = getDeterministicOffset(`${recommendation.id}|${profileSeed}|${selectionSeed}`);
+  const monjaroBonus = recommendation.id === 'monjaro-executive-suv' ? 4 : 0;
+
+  return Math.max(74, Math.min(98, 76 + profileHits * 5 + selections.length * 2 + scoreOffset + monjaroBonus));
 };
 
 const matchStageOptionFromMessage = (message: string, stage: NarrowingStage | null): StageOption | null => {
@@ -258,9 +389,8 @@ const RecommendationsScreen = () => {
   const [currentStageKey, setCurrentStageKey] = useState<string | null>('focus');
   const [visibleRecommendationIds, setVisibleRecommendationIds] = useState(RECOMMENDATIONS.map((item) => item.id));
   const [selections, setSelections] = useState<SelectionRecord[]>([]);
-  const [lastSelectedLabel, setLastSelectedLabel] = useState('');
-  const [lastFreeformMessage, setLastFreeformMessage] = useState('');
-  const [freeformPrompt, setFreeformPrompt] = useState('');
+  const [pendingChatPrompt, setPendingChatPrompt] = useState<CriterionPrompt | null>(null);
+  const chatPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isHydrated && !isComplete) {
@@ -268,23 +398,15 @@ const RecommendationsScreen = () => {
     }
   }, [isComplete, isHydrated, location.search, navigate]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const currentStage = useMemo(
     () => NARROWING_STAGES.find((stage) => stage.key === currentStageKey) ?? null,
     [currentStageKey],
   );
   const isComparisonMode = visibleRecommendationIds.length === 3 || currentStageKey === null;
-
-  useEffect(() => {
-    if (!lastSelectedLabel || isComparisonMode) return;
-    const timer = window.setTimeout(() => setLastSelectedLabel(''), 900);
-    return () => window.clearTimeout(timer);
-  }, [isComparisonMode, lastSelectedLabel]);
-
-  useEffect(() => {
-    if (!lastFreeformMessage || isComparisonMode) return;
-    const timer = window.setTimeout(() => setLastFreeformMessage(''), 1600);
-    return () => window.clearTimeout(timer);
-  }, [isComparisonMode, lastFreeformMessage]);
 
   const visibleRecommendations = useMemo(() => {
     const ordering = new Map(RECOMMENDATIONS.map((item, index) => [item.id, index]));
@@ -299,7 +421,7 @@ const RecommendationsScreen = () => {
     [profile],
   );
 
-  const buildCustomizationPath = (_recommendation: Recommendation) => '/specifications';
+  const buildCustomizationPath = () => '/specifications';
 
   const handleCustomizeRecommendation = (recommendation: Recommendation) => {
     window.sessionStorage.setItem('selected-model-slug', recommendation.modelSlug);
@@ -310,69 +432,54 @@ const RecommendationsScreen = () => {
       modelSlug: recommendation.modelSlug,
     });
 
-    navigate(buildCustomizationPath(recommendation));
+    navigate(buildCustomizationPath());
   };
 
   const handleStageOption = (option: StageOption) => {
-    setLastSelectedLabel(option.label);
-    setLastFreeformMessage('');
-    setFreeformPrompt('');
     setSelections((current) => [...current, { stageTitle: currentStage?.title ?? 'Clarification', label: option.label }]);
     setVisibleRecommendationIds(option.nextRecommendationIds);
     setCurrentStageKey(null);
+    setPendingChatPrompt({
+      id: `stage-${option.id}-${Date.now()}`,
+      text: option.label,
+    });
   };
 
   const handleTypedMessage = (message: string) => {
-    setLastSelectedLabel('');
-    setLastFreeformMessage(message);
-
     const matchedOption = matchStageOptionFromMessage(message, currentStage);
     if (matchedOption) {
       handleStageOption(matchedOption);
       return;
     }
 
-    setFreeformPrompt('I can use that. To narrow the shortlist reliably, pick the closest option below or rephrase with words like value, EV, executive, or premium.');
+    setPendingChatPrompt({
+      id: `message-${Date.now()}`,
+      text: message,
+    });
   };
 
   const handleReset = () => {
     setCurrentStageKey('focus');
     setVisibleRecommendationIds(RECOMMENDATIONS.map((item) => item.id));
     setSelections([]);
-    setLastSelectedLabel('');
-    setLastFreeformMessage('');
-    setFreeformPrompt('');
+    setPendingChatPrompt({
+      id: `reset-${Date.now()}`,
+      text: 'Let’s restart from the full recommendation slate.',
+    });
   };
 
-  const aiMessage = useMemo(() => {
-    const intro = `I started with **four real recommendations** shaped by the profile: ${personaSummary}`;
-
-    if (isComparisonMode) {
-      return `${intro}\n\nWe are down to **three finalists**. The right side has switched into a column comparison so the buyer can compare tradeoffs at a glance.`;
-    }
-
-    if (!currentStage) {
-      return intro;
-    }
-
-    return `${intro}\n\n${currentStage.prompt}\n\n${freeformPrompt || currentStage.helper}`;
-  }, [currentStage, freeformPrompt, isComparisonMode, personaSummary]);
-
-  const quickReplies = useMemo(
-    () =>
-      currentStage
-        ? currentStage.options.map((option) => ({
-            id: option.id,
-            label: option.label,
-            hint: option.hint,
-          }))
-        : [],
-    [currentStage],
-  );
+  const handleAskAboutCriterion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) => {
+    setPendingChatPrompt({
+      id: `${recommendation.id}-${row.key}`,
+      text: buildCriterionQuestion(recommendation, row),
+    });
+    window.requestAnimationFrame(() => {
+      chatPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const getHeroImage = (modelSlug: string) =>
     DEMO_MODELS.find((model) => model.slug === modelSlug)?.heroImage ?? DEMO_MODELS[0]?.heroImage;
-
   if (!isHydrated || !isComplete) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#f4efe7_0%,#ebf0f4_48%,#d6dee6_100%)]">
@@ -437,22 +544,31 @@ const RecommendationsScreen = () => {
               : 'xl:grid-cols-[460px_minmax(0,1fr)]'
           }`}
         >
-          <aside className="flex flex-col gap-3 self-start xl:mt-2">
+          <aside className="flex flex-col gap-3 self-start xl:sticky xl:top-4 xl:mt-2 xl:max-h-[calc(100vh-2rem)]">
             <div
-              className="rounded-[24px] p-5 shadow-[0_24px_80px_rgba(20,30,40,0.08)]"
+              ref={chatPanelRef}
+              className="rounded-[24px] p-5 shadow-[0_24px_80px_rgba(20,30,40,0.08)] xl:flex-1 xl:min-h-0"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.72)' }}
             >
-              <RecommendationChatInterface
-                aiMessage={aiMessage}
-                userMessage={lastFreeformMessage || lastSelectedLabel || undefined}
-                showUserMessage={Boolean(lastFreeformMessage || lastSelectedLabel)}
-                quickReplies={isComparisonMode ? [] : quickReplies}
-                onQuickReply={(id) => {
-                  const selectedOption = currentStage?.options.find((option) => option.id === id);
-                  if (selectedOption) {
-                    handleStageOption(selectedOption);
-                  }
-                }}
+              <RecommendationsConciergeChat
+                personaSummary={personaSummary}
+                currentStage={
+                  currentStage
+                    ? {
+                        title: currentStage.title,
+                        prompt: currentStage.prompt,
+                        helper: currentStage.helper,
+                        options: currentStage.options.map((option) => ({
+                          label: option.label,
+                          hint: option.hint,
+                        })),
+                      }
+                    : null
+                }
+                isComparisonMode={isComparisonMode}
+                visibleRecommendations={visibleRecommendations}
+                selections={selections}
+                pendingPrompt={pendingChatPrompt}
                 onSendMessage={handleTypedMessage}
               />
             </div>
@@ -545,6 +661,37 @@ const RecommendationsScreen = () => {
 
                         <p className="mt-4 text-sm leading-6 text-brandSecondary/72">{summary}</p>
 
+                        <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                          <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                            Evaluated on the same 3 criteria
+                          </p>
+                          <div className="mt-3 grid gap-3">
+                            {CARD_EVALUATION_ROWS.map((row) => (
+                              <div
+                                key={row.key}
+                                className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                              >
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                    {row.label}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAskAboutCriterion(recommendation, row)}
+                                    aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                    className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                  >
+                                    <MessageCircle className="h-4 w-4" />
+                                  </button>
+                                </div>
+                                <div className="text-sm leading-6 text-brandSecondary/76">
+                                  {recommendation.compare[row.key]}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
                         <div className="mt-4 rounded-[20px] bg-brandSecondary/[0.035] p-4">
                           <div className="flex items-center gap-2 text-sm font-medium text-brandSecondary">
                             <Sparkles className="h-4 w-4 text-brandHighlight-500" />
@@ -581,6 +728,39 @@ const RecommendationsScreen = () => {
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
+                          <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                            <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                              Evaluated on the same 3 criteria
+                            </p>
+                            <div className="mt-3 grid gap-3">
+                              {CARD_EVALUATION_ROWS.map((row) => (
+                                <div
+                                  key={row.key}
+                                  className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                      {row.label}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleAskAboutCriterion(recommendation, row);
+                                      }}
+                                      aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                      className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                    >
+                                      <MessageCircle className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                  <div className="text-sm leading-6 text-brandSecondary/76">
+                                    {recommendation.compare[row.key]}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
 
                         <div className="divide-y divide-brandSecondary/8">
@@ -658,6 +838,39 @@ const RecommendationsScreen = () => {
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
+                          <div className="mt-4 rounded-[20px] border border-brandSecondary/8 bg-white/70 p-4">
+                            <p className="text-[11px] uppercase tracking-[0.26em] text-brandSecondary/42">
+                              Evaluated on the same 3 criteria
+                            </p>
+                            <div className="mt-3 grid gap-3">
+                              {CARD_EVALUATION_ROWS.map((row) => (
+                                <div
+                                  key={row.key}
+                                  className="grid gap-1 border-b border-brandSecondary/8 pb-3 last:border-b-0 last:pb-0"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="text-[11px] uppercase tracking-[0.22em] text-brandSecondary/40">
+                                      {row.label}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleAskAboutCriterion(recommendation, row);
+                                      }}
+                                      aria-label={`Find out more about ${row.label} for ${recommendation.name}`}
+                                      className="flex h-5 w-5 items-center justify-center text-gray-400 transition-colors hover:text-brandSecondary"
+                                    >
+                                      <MessageCircle className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                  <div className="text-sm leading-6 text-brandSecondary/76">
+                                    {recommendation.compare[row.key]}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </button>
 
                         {COMPARISON_ROWS.map((row, rowIndex) => (

@@ -120,7 +120,7 @@ const STEP_SPOTLIGHTS = [
     note: 'Modern premium EV energy when budget and design both matter.',
   },
   {
-    slug: 'volvo-ec40',
+    slug: 'lynkco-03-plus',
     note: 'A more expressive finish for buyers who want stronger presence.',
   },
 ] as const;
@@ -332,11 +332,11 @@ const ProfileScreen = () => {
               </p>
             </div>
 
-            <div className="relative mx-auto flex w-full max-w-[420px] flex-1 items-center">
+            <div className="relative flex w-full flex-1 items-center">
               <img
                 src={activeModel?.heroImage || DEMO_MODELS[0]?.heroImage}
                 alt={activeModel ? `${activeModel.name} official image` : 'Tasco Auto model'}
-                className="aspect-[1.12/1] w-full rounded-[28px] object-cover shadow-[0_30px_70px_rgba(0,0,0,0.18)]"
+                className="aspect-[1.12/1] w-full rounded-[28px] object-contain shadow-[0_30px_70px_rgba(0,0,0,0.18)]"
               />
             </div>
 
