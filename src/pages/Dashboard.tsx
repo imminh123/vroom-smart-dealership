@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { DashboardHero } from "@/components/DashboardHero";
 import { MobileBanner } from "@/components/MobileBanner";
 import { QuoteSummary } from "@/components/QuoteSummary";
-import { AurixConciergeChat, type SpecChatOption } from "@/components/specifications/AurixConciergeChat";
+import { VroomConciergeChat, type SpecChatOption } from "@/components/specifications/VroomConciergeChat";
 import { AppShell } from "@/components/layout/AppShell";
 import { useConfiguration } from "@/contexts/ConfigurationContext";
 import { useQuoteContext } from "@/contexts/QuoteContext";
@@ -152,7 +152,7 @@ export const Dashboard = () => {
             <QuoteSummary quote={quote} showActions={false} />
           </div>
           {productData ? (
-            <AurixConciergeChat
+            <VroomConciergeChat
               vehicleName={vehicleName}
               availableSpecs={availableSpecs}
               onApplySpec={handleApplySpec}
@@ -168,7 +168,7 @@ export const Dashboard = () => {
           sidebar={
             <>
               {productData ? (
-                <AurixConciergeChat
+                <VroomConciergeChat
                   vehicleName={vehicleName}
                   availableSpecs={availableSpecs}
                   onApplySpec={handleApplySpec}

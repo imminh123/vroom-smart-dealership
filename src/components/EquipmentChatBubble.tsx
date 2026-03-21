@@ -20,7 +20,7 @@ const BOOTSTRAP_PROMPT_PREFIX = 'The shopper tapped "Find out more"';
 
 function buildBootstrapPrompt(itemName: string, sku: string | null) {
   const skuLine = sku ? ` The selected item SKU is ${sku}.` : '';
-  return `${BOOTSTRAP_PROMPT_PREFIX} for "${itemName}". Briefly explain what this item is, why it matters on this Aurix build, and any practical tradeoffs a shopper should know.${skuLine} Keep it concise, warm, and specific to the current quote.`;
+  return `${BOOTSTRAP_PROMPT_PREFIX} for "${itemName}". Briefly explain what this item is, why it matters on this Vroom build, and any practical tradeoffs a shopper should know.${skuLine} Keep it concise, warm, and specific to the current quote.`;
 }
 
 function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {

@@ -1,5 +1,5 @@
 /**
- * Theme Engine for Aurix Studio
+ * Theme Engine for Vroom Studio
  *
  * This function accepts arrays of hex codes (e.g., a gradient from light to dark)
  * and injects them into CSS variables that can be used throughout the app.
@@ -27,7 +27,7 @@ export const applyAppTheme = (
   });
 };
 
-export const aurixHighlightColors = [
+export const vroomHighlightColors = [
   '#FFF6EA',
   '#FFE8C7',
   '#FFD69D',
@@ -40,7 +40,7 @@ export const aurixHighlightColors = [
   '#63290C',
 ];
 
-export const aurixSecondaryColors = [
+export const vroomSecondaryColors = [
   '#EEF2F6',
   '#D1D8E1',
   '#B1BCC9',

@@ -88,7 +88,7 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
     : 'The shortlist is already in comparison mode with finalists visible.';
 
   return [
-    'You are the Aurix recommendation concierge for a premium dealership experience.',
+    'You are the Vroom recommendation concierge for a premium dealership experience.',
     'Your job is to help the shopper narrow or compare recommended vehicles using only the provided shortlist context.',
     'Keep the conversation warm, concise, and specific to the current recommendations.',
     'If the shopper asks about one evaluation criterion, answer that criterion for the specific model they named and tie it back to their buyer profile.',

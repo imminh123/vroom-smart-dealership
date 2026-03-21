@@ -2,7 +2,7 @@
  * Client-side analytics — fires events to /api/track
  */
 
-const SESSION_KEY = 'aurix_drive_session_id';
+const SESSION_KEY = 'vroom_drive_session_id';
 
 function getSessionId(): string {
   let id = sessionStorage.getItem(SESSION_KEY);

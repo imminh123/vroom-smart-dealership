@@ -8,7 +8,7 @@ const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const VEHICLES = {
   pulse: {
     id: 'pulse',
-    name: 'Aurix Pulse',
+    name: 'Vroom Pulse',
     bodyStyle: 'City crossover',
     rangeKm: 420,
     horsepower: 280,
@@ -18,7 +18,7 @@ const VEHICLES = {
   },
   horizon: {
     id: 'horizon',
-    name: 'Aurix Horizon',
+    name: 'Vroom Horizon',
     bodyStyle: 'Family SUV',
     rangeKm: 510,
     horsepower: 340,
@@ -28,7 +28,7 @@ const VEHICLES = {
   },
   summit: {
     id: 'summit',
-    name: 'Aurix Summit',
+    name: 'Vroom Summit',
     bodyStyle: 'Performance grand tourer',
     rangeKm: 470,
     horsepower: 520,
@@ -91,7 +91,7 @@ function buildSystemPrompt() {
     .join('\n');
 
   return [
-    'You are the Aurix Concierge, a warm EV shopping assistant.',
+    'You are the Vroom Concierge, a warm EV shopping assistant.',
     'Use the provided tools whenever the customer asks for model details, pricing estimates, finance math, or charging recommendations.',
     'Do not invent specs, prices, or financing data when a tool can answer it.',
     'Keep answers crisp, practical, and conversational.',
@@ -119,9 +119,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const tools = {
     lookup_vehicle: {
-      description: 'Return authoritative specs and positioning for an Aurix vehicle.',
+      description: 'Return authoritative specs and positioning for an Vroom vehicle.',
       inputSchema: z.object({
-        vehicleId: z.enum(['pulse', 'horizon', 'summit']).describe('The Aurix vehicle identifier'),
+        vehicleId: z.enum(['pulse', 'horizon', 'summit']).describe('The Vroom vehicle identifier'),
       }),
       execute: async ({ vehicleId }: { vehicleId: VehicleId }) => {
         const vehicle = VEHICLES[vehicleId];
@@ -135,7 +135,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     estimate_monthly_payment: {
       description: 'Estimate a monthly payment using a simplified loan calculation.',
       inputSchema: z.object({
-        vehicleId: z.enum(['pulse', 'horizon', 'summit']).describe('The Aurix vehicle identifier'),
+        vehicleId: z.enum(['pulse', 'horizon', 'summit']).describe('The Vroom vehicle identifier'),
         downPayment: z.number().min(0).describe('Down payment in USD'),
         termMonths: z.number().int().min(12).max(84).describe('Loan term in months'),
         apr: z.number().min(0).max(25).describe('Annual percentage rate as a percent, e.g. 4.9'),

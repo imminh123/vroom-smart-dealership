@@ -11,15 +11,15 @@ const VND = {
 };
 
 const BASE_SETTINGS: SettingsSnapshot = {
-  companyName: 'Aurix Studio Vietnam',
+  companyName: 'Vroom Studio Vietnam',
   quoteWelcomeTitle: 'Build An EV That Fits Premium Ownership In Vietnam',
   quoteWelcomeText:
-    'Welcome to the Aurix digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration with pricing localized for Vietnam in VND.',
-  contactDetails: 'studio@aurixmotors.com | 028 7300 1988',
+    'Welcome to the Vroom digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration with pricing localized for Vietnam in VND.',
+  contactDetails: 'studio@vroommotors.com | 028 7300 1988',
   offerValidity: 'Offer valid for 14 days.',
   terms: [],
   paymentAndDeliveryTerms: 'A refundable reservation secures your production slot. Final payment is due before delivery.',
-  additionalInformation: 'All vehicles shown are localized demo configurations for the Aurix Studio Vietnam experience.',
+  additionalInformation: 'All vehicles shown are localized demo configurations for the Vroom Studio Vietnam experience.',
   pricingInformation: 'Pricing is shown in VND. Registration, insurance, and license-plate costs may vary by province and are not included unless stated otherwise.',
   vatPercent: 10,
   stateTaxPercent: 0,
@@ -80,10 +80,10 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'eclipse-gt',
     productSku: 'ARX-ECLIPSE-GT',
-    productName: 'Aurix Eclipse GT',
+    productName: 'Vroom Eclipse GT',
     tagline: 'A low, elegant fastback tuned for long-range daily speed.',
     summary: 'Long-range fastback with dual-motor pace, a quiet cabin, and a design-led interior.',
-    dealerName: 'Aurix Studio Ho Chi Minh City',
+    dealerName: 'Vroom Studio Ho Chi Minh City',
     rangeMiles: '660 km',
     zeroToSixty: '3.8 sec',
     cargo: '793 L',
@@ -92,7 +92,7 @@ const CAR_MODELS: CarModelSpec[] = [
     preDeliveryCost: 18_000_000,
     shipmentTransport: 12_000_000,
     dealershipExtras: [
-      { sku: 'ECL-EXTRA-CHARGER', name: 'Aurix home charger consultation', priceLocal: 16_500_000 },
+      { sku: 'ECL-EXTRA-CHARGER', name: 'Vroom home charger consultation', priceLocal: 16_500_000 },
     ],
     standardEquipment: [
       {
@@ -136,10 +136,10 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'atlas-touring',
     productSku: 'ARX-ATLAS-TOURING',
-    productName: 'Aurix Atlas Touring',
+    productName: 'Vroom Atlas Touring',
     tagline: 'A luxury electric wagon built for family mileage and fast weekends away.',
     summary: 'Spacious electric touring wagon with premium seating, flexible cargo room, and effortless long-distance comfort.',
-    dealerName: 'Aurix Studio Hanoi',
+    dealerName: 'Vroom Studio Hanoi',
     rangeMiles: '631 km',
     zeroToSixty: '4.6 sec',
     cargo: '1.161 L',
@@ -196,10 +196,10 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'nova-rs',
     productSku: 'ARX-NOVA-RS',
-    productName: 'Aurix Nova RS',
+    productName: 'Vroom Nova RS',
     tagline: 'A compact sport sedan with instant torque and a design-forward cabin.',
     summary: 'Compact performance EV that blends city agility with a bold, digital-first interior.',
-    dealerName: 'Aurix Studio Da Nang',
+    dealerName: 'Vroom Studio Da Nang',
     rangeMiles: '544 km',
     zeroToSixty: '3.4 sec',
     cargo: '538 L',
@@ -372,8 +372,8 @@ function buildQuote(model: CarModelSpec, productData: ProductData): Quote {
   return {
     id: `quote-${model.slug}`,
     userId: 'demo-user',
-    email: 'driver@aurixmotors.com',
-    recipientEmail: 'studio@aurixmotors.com',
+    email: 'driver@vroommotors.com',
+    recipientEmail: 'studio@vroommotors.com',
     productSku: model.productSku,
     createdAt: '2026-03-20T10:00:00.000Z',
     dealershipId: `dealer-${model.slug}`,

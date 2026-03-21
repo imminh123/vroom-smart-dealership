@@ -152,7 +152,7 @@ export const SpecChatPanel = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to reach the Aurix guide.');
+        throw new Error('Failed to reach the Vroom guide.');
       }
 
       return response.json() as Promise<{
@@ -425,7 +425,7 @@ export const SpecChatPanel = () => {
               className="font-semibold text-brandSecondary"
               style={{ fontSize: '0.75rem', opacity: 0.7 }}
             >
-              Aurix Product Guide
+              Vroom Product Guide
             </span>
             <button
               onClick={() => setOpen(false)}
@@ -518,7 +518,7 @@ export const SpecChatPanel = () => {
       <button
         onClick={open ? () => setOpen(false) : handleOpen}
         className="w-12 h-12 rounded-full bg-brandSecondary text-white flex items-center justify-center shadow-lg hover:opacity-90 transition-opacity"
-        title="Aurix Product Guide"
+        title="Vroom Product Guide"
       >
         {open ? <X className="w-5 h-5" /> : <MessageCircle className="w-5 h-5" />}
       </button>

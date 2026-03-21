@@ -97,7 +97,7 @@ function buildQuoteSummary(quote?: QuotePayload | null): string {
 
 function buildSystemPrompt(itemName: string, sku: string | null, quote?: QuotePayload | null) {
   return [
-    'You are the Aurix equipment concierge for the quote details page.',
+    'You are the Vroom equipment concierge for the quote details page.',
     `The shopper is asking about this equipment item: ${itemName}${sku ? ` (SKU: ${sku})` : ''}.`,
     'Explain what the item is, why it matters on this build, and the practical tradeoffs in everyday driving or ownership.',
     'Use the provided quote context when it is relevant.',
