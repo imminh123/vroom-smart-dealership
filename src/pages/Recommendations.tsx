@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, MessageCircle, RotateCcw, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { BrandMark } from '@/components/BrandMark';
+import { FlowHeader } from '@/components/layout/FlowHeader';
 import { RecommendationsConciergeChat } from '@/components/recommendations/RecommendationsConciergeChat';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
@@ -493,11 +493,8 @@ const RecommendationsScreen = () => {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(135deg,#f3eee6_0%,#edf2f6_42%,#d8e1ea_100%)] text-brandSecondary">
+      <FlowHeader />
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col px-4 pb-5 pt-4 md:px-6 lg:px-8">
-        <div className="mb-5">
-          <BrandMark />
-        </div>
-
         <header className="mb-4 rounded-[28px] border border-white/70 bg-white/72 px-5 py-5 shadow-[0_20px_70px_rgba(20,30,40,0.08)] backdrop-blur md:px-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>

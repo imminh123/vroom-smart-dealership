@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { BrandMark } from '@/components/BrandMark';
+import { FlowHeader } from '@/components/layout/FlowHeader';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
@@ -199,12 +199,11 @@ const ProfileScreen = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(135deg,#f5f1eb_0%,#edf1f5_48%,#dbe3eb_100%)] lg:h-screen lg:overflow-hidden">
+      <FlowHeader />
       <div className="grid min-h-screen lg:h-full lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
         <div className="flex min-h-0 flex-col px-6 py-5 md:px-10 md:py-6 lg:h-full lg:px-12 lg:py-7 xl:px-14">
-          <BrandMark className="mb-5 lg:mb-6" />
-
           <div className="max-w-4xl">
-            <h1 className="max-w-[12ch] text-4xl font-semibold tracking-tight text-brandSecondary md:text-[4rem] md:leading-[0.96]">
+            <h1 className="max-w-[13ch] text-[2rem] font-semibold tracking-tight text-brandSecondary md:text-[3.15rem] md:leading-[0.98]">
               A smart dealership crafted for you.
             </h1>
             <p className="mt-3 max-w-[36rem] text-sm leading-6 text-brandSecondary/70 md:text-base md:leading-7">
@@ -212,8 +211,8 @@ const ProfileScreen = () => {
             </p>
           </div>
 
-          <div className="mt-5 flex min-h-0 flex-col justify-center lg:flex-1">
-            <section className="flex min-h-0 w-full max-w-[980px] flex-col rounded-[34px] border border-white/70 bg-white/84 p-5 shadow-[0_24px_70px_rgba(29,43,56,0.08)] backdrop-blur md:p-6 lg:h-full lg:max-h-[calc(100vh-14rem)]">
+          <div className="mt-5 flex min-h-0 flex-col lg:flex-1">
+            <section className="flex w-full max-w-[980px] flex-col rounded-[34px] border border-white/70 bg-white/84 p-5 shadow-[0_24px_70px_rgba(29,43,56,0.08)] backdrop-blur md:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.28em] text-brandSecondary/45">
@@ -244,7 +243,7 @@ const ProfileScreen = () => {
                 </span>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:auto-rows-fr xl:grid-cols-3">
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {activeField.choices.map((choice) => {
                   const active = activeValue === choice.value;
 
