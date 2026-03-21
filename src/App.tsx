@@ -13,6 +13,7 @@ import { Specifications } from './pages/Specifications'
 import { ModelSelector } from './pages/ModelSelector'
 import { LegacyModelSelector } from './pages/LegacyModelSelector'
 import { Recommendations } from './pages/Recommendations'
+import { ConciergePlayground } from './pages/ConciergePlayground'
 import { trackPageView } from './lib/analytics'
 
 function AppRoutes() {
@@ -29,6 +30,7 @@ function AppRoutes() {
       <Route path="/recommendations" element={<Recommendations />} />
       <Route path="/showroom" element={<Recommendations />} />
       <Route path="/showroom-legacy" element={<LegacyModelSelector />} />
+      <Route path="/concierge" element={<ConciergePlayground />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/quote" element={<Quote />} />
       <Route path="/specifications" element={<Specifications />} />

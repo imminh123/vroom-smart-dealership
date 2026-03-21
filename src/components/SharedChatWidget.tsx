@@ -68,7 +68,7 @@ const AiMessage = ({ message, onClick }: { message: string; onClick?: (event: Re
 );
 
 export const SharedChatWidget = ({
-  title = "Tasco Auto Knowledge Base",
+  title = "Vroom",
   aiMessage,
   userMessage,
   showUserMessage = false,

@@ -119,32 +119,19 @@ const CAR_MODELS: CarModelSpec[] = [
         ],
       },
       {
-        id: 'wheels',
-        name: 'Wheel Design',
-        options: [
-          { sku: 'ECL-WHL-AERO', name: '20" Aero Turbine', price: 0, description: 'Efficiency-focused wheels with a quieter highway character.', defaultOption: true },
-          { sku: 'ECL-WHL-FORGED', name: '21" Forged Five-Spoke', price: 2600, description: 'A more aggressive forged setup that sharpens stance and steering response.' },
-          { sku: 'ECL-WHL-WINTER', name: '20" Winter Touring Set', price: 1900, description: 'Cold-weather wheel and tire package for grip and comfort in colder climates.', constraints: { incompatibleWith: ['ECL-CARBON'] } },
-        ],
-      },
-      {
         id: 'interior',
         name: 'Interior Theme',
         options: [
-          { sku: 'ECL-INT-CHARCOAL', name: 'Charcoal Tech Weave', price: 0, description: 'A dark, technical interior with matte metal details and recycled woven trim.', defaultOption: true },
-          { sku: 'ECL-INT-SADDLE', name: 'Saddle Nappa', price: 3200, description: 'Warm saddle leather with contrast piping for a richer grand-touring feel.' },
+          { sku: 'ECL-INT-CHARCOAL', name: 'Charcoal Mono', price: 0, description: 'A dark, technical interior with matte metal details and recycled woven trim.', defaultOption: true },
+          { sku: 'ECL-INT-TWOTONE', name: 'Two-Tone Nappa', price: 3200, description: 'Contrasting saddle and black Nappa leather with contrast piping and a bold two-tone dash finish.' },
           { sku: 'ECL-INT-IVORY', name: 'Ivory Lounge', price: 3400, description: 'Open-pore wood and a bright lounge-inspired cabin palette.' },
         ],
       },
     ],
     toggles: [
-      { sku: 'ECL-PILOT', category: 'Driver Assistance', name: 'Pilot Suite', price: 2900, description: 'Expanded highway automation, smart lane changes, and enhanced park assist.' },
-      { sku: 'ECL-AUDIO', category: 'Cabin Tech', name: 'Studio Reference Audio', price: 2400, description: '19-speaker immersive audio tuned for crisp vocals and strong low-end detail.' },
-      { sku: 'ECL-HEATPUMP', category: 'Climate', name: 'Cold Weather Heat Pump', price: 1100, description: 'Improves winter efficiency and cabin warm-up times in colder regions.' },
-      { sku: 'ECL-CARBON', category: 'Exterior', name: 'Carbon Aero Pack', price: 3500, description: 'Adds a carbon front splitter, rear diffuser, and gloss black aero details.', constraints: { incompatibleWith: ['ECL-WHL-WINTER'] } },
-      { sku: 'ECL-REARSTEER', category: 'Handling', name: 'Active Rear Steering', price: 1800, description: 'Improves low-speed maneuverability and stability in quick transitions.' },
+      { sku: 'ECL-360CAM', category: 'Driver Assistance', name: '360° Surround Camera', price: 1200, description: 'Four-lens surround view system stitched into a seamless bird\'s-eye display with blind-spot overlays.' },
     ],
-    selectedSkus: ['ECL-PAINT-GRAPHITE', 'ECL-WHL-FORGED', 'ECL-INT-SADDLE', 'ECL-PILOT', 'ECL-AUDIO', 'ECL-REARSTEER'],
+    selectedSkus: ['ECL-PAINT-GRAPHITE', 'ECL-INT-CHARCOAL',],
   },
   {
     slug: 'atlas-touring',
@@ -188,15 +175,6 @@ const CAR_MODELS: CarModelSpec[] = [
         ],
       },
       {
-        id: 'wheels',
-        name: 'Wheel Design',
-        options: [
-          { sku: 'ATL-WHL-TOUR', name: '20" Touring Multispoke', price: 0, description: 'Comfort-oriented wheel design with excellent ride quality.', defaultOption: true },
-          { sku: 'ATL-WHL-SPORT', name: '21" Sport Mesh', price: 2100, description: 'A more athletic wheel setup with stronger visual presence.' },
-          { sku: 'ATL-WHL-ALLROAD', name: '20" All-Road Wheel Set', price: 1800, description: 'Chunkier sidewall setup for rougher roads and all-season touring.', constraints: { incompatibleWith: ['ATL-LOWER'] } },
-        ],
-      },
-      {
         id: 'interior',
         name: 'Interior Theme',
         options: [
@@ -213,7 +191,7 @@ const CAR_MODELS: CarModelSpec[] = [
       { sku: 'ATL-LOWER', category: 'Chassis', name: 'Adaptive Lowered Chassis', price: 1400, description: 'Drops ride height and tightens damping for a more planted touring setup.', constraints: { incompatibleWith: ['ATL-WHL-ALLROAD'] } },
       { sku: 'ATL-HEATPUMP', category: 'Climate', name: 'Nordic Climate Pack', price: 1350, description: 'Heat pump, heated steering wheel, and rapid cabin preconditioning.' },
     ],
-    selectedSkus: ['ATL-PAINT-FOREST', 'ATL-WHL-TOUR', 'ATL-INT-COGNAC', 'ATL-PILOT', 'ATL-LONGTRIP', 'ATL-TOW'],
+    selectedSkus: ['ATL-PAINT-FOREST', 'ATL-INT-COGNAC', 'ATL-PILOT', 'ATL-LONGTRIP', 'ATL-TOW'],
   },
   {
     slug: 'nova-rs',
@@ -257,15 +235,6 @@ const CAR_MODELS: CarModelSpec[] = [
         ],
       },
       {
-        id: 'wheels',
-        name: 'Wheel Design',
-        options: [
-          { sku: 'NOV-WHL-RS', name: '20" RS Blade', price: 0, description: 'Standard RS wheel with a dense aero-inspired spoke layout.', defaultOption: true },
-          { sku: 'NOV-WHL-CUP', name: '20" Cup Forged', price: 2400, description: 'A lighter forged wheel aimed at sharper transient response.' },
-          { sku: 'NOV-WHL-WINTER', name: '19" Performance Winter Set', price: 1750, description: 'Cold-climate wheel and tire setup for year-round use.', constraints: { incompatibleWith: ['NOV-TRACK'] } },
-        ],
-      },
-      {
         id: 'interior',
         name: 'Interior Theme',
         options: [
@@ -282,7 +251,7 @@ const CAR_MODELS: CarModelSpec[] = [
       { sku: 'NOV-HEATPUMP', category: 'Climate', name: 'Heat Pump', price: 1000, description: 'Boosts efficiency in colder weather and supports faster winter cabin prep.' },
       { sku: 'NOV-CARBON', category: 'Exterior', name: 'Gloss Carbon Exterior Pack', price: 2900, description: 'Carbon mirror caps, splitter trim, and rear deck spoiler.' },
     ],
-    selectedSkus: ['NOV-PAINT-LIME', 'NOV-WHL-CUP', 'NOV-INT-EMBER', 'NOV-TRACK', 'NOV-AUDIO', 'NOV-PILOT'],
+    selectedSkus: ['NOV-PAINT-LIME', 'NOV-INT-EMBER', 'NOV-TRACK', 'NOV-AUDIO', 'NOV-PILOT'],
   },
 ];
 
