@@ -15,6 +15,11 @@ const SPECIFICATIONS_MODEL_MAP: Record<string, string> = {
   'geely-coolray': 'nova-rs',
   'geely-ex5': 'eclipse-gt',
   'geely-monjaro': 'eclipse-gt',
+  'lynkco-01': 'eclipse-gt',
+  'lynkco-03-plus': 'nova-rs',
+  'lynkco-06': 'nova-rs',
+  'lynkco-08-emp': 'eclipse-gt',
+  'lynkco-09': 'eclipse-gt',
   'volvo-ec40': 'eclipse-gt',
 };
 

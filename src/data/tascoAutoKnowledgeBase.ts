@@ -245,7 +245,7 @@ export const TASCO_AUTO_KNOWLEDGE_BASE: TascoAutoKnowledgeBase = {
         'Tasco\'s launch coverage specifically describes Lynk & Co 09 as a flagship 7-seat model for Vietnam.',
         'The Geely-Tasco JV article says future local assembly can expand from Geely to Lynk & Co products.',
       ],
-      knownModels: ['09'],
+      knownModels: ['01', '03+', '06', '08 EM-P', '09'],
       sourceIds: ['homepage', 'lynkCo', 'geelyJv'],
     },
     {
