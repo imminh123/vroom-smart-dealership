@@ -39,11 +39,7 @@ export const Specifications = () => {
   const [optionImage, setOptionImage] = useState<string | null>(null);
   const modelMeta = DEMO_MODELS.find((model) => model.quote.productSku === quote?.productSku);
 
-  const findOptionImage = (optionName: string): string | null => {
-    const lower = optionName.toLowerCase();
-    if (lower.includes('version') || lower.includes('configuration')) {
-      return modelMeta?.detailImage || modelMeta?.heroImage || null;
-    }
+  const findOptionImage = (_optionName: string): string | null => {
     return modelMeta?.detailImage || modelMeta?.heroImage || null;
   };
 
@@ -61,18 +57,13 @@ export const Specifications = () => {
     setBubbleOptionName(optionName);
     setBubbleSku(sku);
     setBubbleMessage(msg);
-
-    // Show option image if available
     setOptionImage(findOptionImage(optionName));
-
-    // Show prebuilt description instantly — no LLM call needed
     setAiMessage(msg);
     setIsLoading(false);
   };
 
   const handleToggleOption = (sku: string) => {
     toggleOption(sku);
-    // Image/info display is handled by OptionsPanel via onOptionSelected
   };
 
   const handleSelectInGroup = (groupId: string, sku: string | null) => {
@@ -85,7 +76,6 @@ export const Specifications = () => {
         handleOptionSelected(optionName, sku);
       }
     } else if (productData) {
-      // Selected the default/none option — notify with the default label
       const group = productData.selectGroups[groupId];
       const defaultLabel = getLocalizedText(group?.defaultLabel) || 'None';
       setOptionImage(null);
@@ -118,7 +108,6 @@ export const Specifications = () => {
         </div>
       }
     >
-      {/* Main Content: Config Image with AI Bubble overlay */}
       <ConfigImage
         currentConfig={currentConfig}
         quote={quote}

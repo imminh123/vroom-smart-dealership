@@ -1,0 +1,122 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { openai } from '@ai-sdk/openai';
+import { convertToModelMessages, streamText, validateUIMessages, type UIMessage } from 'ai';
+import { z } from 'zod';
+
+interface SpecOption {
+  type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
+  sku: string;
+  name: string;
+  description: string;
+  price: number;
+  selected: boolean;
+}
+
+interface SpecChatBody {
+  messages?: UIMessage[];
+  vehicleName?: string;
+  availableSpecs?: SpecOption[];
+}
+
+const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
+function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
+  const grouped = ['Exterior Paint', 'Interior Theme', 'Driver Assistance']
+    .map((type) => {
+      const entries = availableSpecs
+        .filter((option) => option.type === type)
+        .map((option) => {
+          const selectedTag = option.selected ? ' - currently selected' : '';
+          return `- ${option.name} (SKU: ${option.sku}, $${option.price})${selectedTag}. ${option.description}`;
+        })
+        .join('\n');
+
+      return `${type} options:\n${entries || '- None available'}`;
+    })
+    .join('\n\n');
+
+  return [
+    `You are the Aurix configuration assistant for the ${vehicleName}.`,
+    'Help the shopper choose between paint, interior, and driver assistance options.',
+    'Stay concise and practical.',
+    'When recommending a concrete change, use the set_vehicle_spec tool with exactly two inputs: type and sku.',
+    'Only call the tool with a SKU that exists in the provided catalog.',
+    'Use at most one tool call in a single turn, then wait for the user to apply or skip it.',
+    'If the user asks what is currently selected, answer from the provided catalog.',
+    '',
+    grouped,
+  ].join('\n');
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  if (!process.env.OPENAI_API_KEY) {
+    return res.status(500).json({ error: 'OPENAI_API_KEY is not configured.' });
+  }
+
+  const body = (req.body || {}) as SpecChatBody;
+  const messages = body.messages || [];
+  const vehicleName = body.vehicleName || 'Aurix vehicle';
+  const availableSpecs = body.availableSpecs || [];
+
+  const tools = {
+    set_vehicle_spec: {
+      description: 'Suggest a specific vehicle spec change for the configurator UI to apply.',
+      inputSchema: z.object({
+        type: z
+          .enum(['Exterior Paint', 'Interior Theme', 'Driver Assistance'])
+          .describe('The type of specification to update'),
+        sku: z.string().describe('The SKU to apply for that specification'),
+      }),
+    },
+  };
+
+  try {
+    validateUIMessages({
+      messages,
+      tools,
+    });
+
+    const modelMessages = await convertToModelMessages(messages, {
+      tools,
+    });
+
+    const result = streamText({
+      model: openai(DEFAULT_MODEL),
+      system: buildSystemPrompt(vehicleName, availableSpecs),
+      messages: modelMessages,
+      tools,
+      maxSteps: 4,
+    });
+
+    const webResponse = result.toUIMessageStreamResponse();
+
+    res.statusCode = webResponse.status;
+    for (const [key, value] of webResponse.headers.entries()) {
+      res.setHeader(key, value);
+    }
+
+    const reader = webResponse.body?.getReader();
+    if (!reader) {
+      res.end();
+      return;
+    }
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      res.write(value);
+    }
+
+    res.end();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unexpected error.';
+    if (!res.headersSent) {
+      return res.status(500).json({ error: message });
+    }
+    res.end();
+  }
+}
