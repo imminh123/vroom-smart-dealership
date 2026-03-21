@@ -20,6 +20,7 @@ import {
   type PrimaryUseNeed,
 } from '@/types/customerProfile';
 import {
+  clearStoredCustomerProfile,
   loadStoredCustomerProfile,
   saveStoredCustomerProfile,
 } from './profileStorage';
@@ -44,23 +45,24 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     setIsHydrated(true);
   }, []);
 
-  useEffect(() => {
-    if (!isHydrated) return;
-    saveStoredCustomerProfile(profile);
-  }, [isHydrated, profile]);
-
   const setProfile = useCallback((nextProfile: CustomerProfileDraft) => {
+    saveStoredCustomerProfile(nextProfile);
     setProfileState(nextProfile);
   }, []);
 
-  const setField = useCallback((field: keyof CustomerProfileDraft, value: CustomerProfileDraft[keyof CustomerProfileDraft]) => {
-    setProfileState((current) => ({
-      ...current,
-      [field]: value,
-    }));
+  const setField = useCallback<ProfileContextValue['setField']>((field, value) => {
+    setProfileState((current) => {
+      const nextProfile: CustomerProfileDraft = {
+        ...current,
+        [field]: value,
+      };
+      saveStoredCustomerProfile(nextProfile);
+      return nextProfile;
+    });
   }, []);
 
   const resetProfile = useCallback(() => {
+    clearStoredCustomerProfile();
     setProfileState(createEmptyCustomerProfile());
   }, []);
 
