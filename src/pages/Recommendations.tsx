@@ -369,19 +369,6 @@ const getMatchScore = (recommendation: Recommendation, profile: CustomerProfileD
   return Math.max(74, Math.min(98, 76 + profileHits * 5 + selections.length * 2 + scoreOffset + monjaroBonus));
 };
 
-const matchStageOptionFromMessage = (message: string, stage: NarrowingStage | null): StageOption | null => {
-  if (!stage) return null;
-
-  const normalized = message.toLowerCase();
-
-  return (
-    stage.options.find((option) => {
-      const optionText = `${option.label} ${option.hint}`.toLowerCase();
-      return optionText.split(' ').some((word) => normalized.includes(word));
-    }) ?? null
-  );
-};
-
 const RecommendationsScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -435,23 +422,7 @@ const RecommendationsScreen = () => {
     navigate(buildCustomizationPath(recommendation.modelSlug));
   };
 
-  const handleStageOption = (option: StageOption) => {
-    setSelections((current) => [...current, { stageTitle: currentStage?.title ?? 'Clarification', label: option.label }]);
-    setVisibleRecommendationIds(option.nextRecommendationIds);
-    setCurrentStageKey(null);
-    setPendingChatPrompt({
-      id: `stage-${option.id}-${Date.now()}`,
-      text: option.label,
-    });
-  };
-
   const handleTypedMessage = (message: string) => {
-    const matchedOption = matchStageOptionFromMessage(message, currentStage);
-    if (matchedOption) {
-      handleStageOption(matchedOption);
-      return;
-    }
-
     setPendingChatPrompt({
       id: `message-${Date.now()}`,
       text: message,
