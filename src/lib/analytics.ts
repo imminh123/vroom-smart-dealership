@@ -56,7 +56,7 @@ interface QueuedEvent {
   chatSessionId?: string;
 }
 
-let queue: QueuedEvent[] = [];
+const queue: QueuedEvent[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 const FLUSH_INTERVAL_MS = 2000;

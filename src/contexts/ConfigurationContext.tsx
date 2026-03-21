@@ -162,6 +162,8 @@ export const ConfigurationProvider = ({ children }: { children: ReactNode }) => 
   const updateConfiguration = useCallback(
     (_field: keyof ConfigurationOptions, _value: string) => {
       // Legacy callers — no-op now since config is derived from selectedSkus
+      void _field;
+      void _value;
     },
     []
   );
