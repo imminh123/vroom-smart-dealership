@@ -35,8 +35,8 @@ export const BrandMark = ({ className }: BrandMarkProps) => {
         </svg>
       </div>
       <div className="leading-none">
-        <div className="text-[11px] uppercase tracking-[0.42em] text-brandSecondary/60">Aurix</div>
-        <div className="text-lg font-semibold tracking-[0.22em] text-brandSecondary">DRIVE</div>
+        <div className="text-[11px] uppercase tracking-[0.42em] text-brandSecondary/60">Tasco</div>
+        <div className="text-lg font-semibold tracking-[0.22em] text-brandSecondary">AUTO</div>
       </div>
     </div>
   );

@@ -79,7 +79,7 @@ export const QuoteUpdateModal = ({
   onClose,
 }: QuoteUpdateModalProps) => {
   const [comment, setComment] = useState('');
-  const [debugEmail, setDebugEmail] = useState('studio@aurixmotors.com');
+  const [debugEmail, setDebugEmail] = useState('info@tascoauto.com');
   const backdropRef = useRef<HTMLDivElement>(null);
 
   const isDebug = new URLSearchParams(window.location.search).has('debug');
@@ -128,7 +128,7 @@ export const QuoteUpdateModal = ({
               <CircleCheck className="h-10 w-10 text-green-500 mb-4" />
               <h2 className="text-xl font-semibold mb-2">Offer Refresh Requested</h2>
               <p className="text-sm text-gray-500">
-                Your build changes have been saved. The Aurix studio team can now review the updated configuration with you.
+                Your build changes have been saved. The Tasco Auto team can now review the updated configuration with you.
               </p>
             </div>
             <div className="flex justify-center px-6 pt-4 pb-6">
@@ -177,7 +177,7 @@ export const QuoteUpdateModal = ({
               <textarea
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Any notes you want the Aurix studio to know"
+                placeholder="Any notes you want the Tasco Auto team to know"
                 rows={3}
                 className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-brandSecondary focus:border-brandSecondary resize-none"
               />

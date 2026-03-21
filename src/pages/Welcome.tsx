@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
 import { useQuoteContext } from '@/contexts/QuoteContext';
+import { DEMO_MODELS } from '@/data/demoQuotes';
 
 export const Welcome = () => {
   const navigate = useNavigate();
@@ -9,8 +10,9 @@ export const Welcome = () => {
   const { quote, loading } = useQuoteContext();
 
   const settings = quote?.settingsSnapshot;
-  const title = settings?.quoteWelcomeTitle || 'Meet your next Aurix';
+  const title = settings?.quoteWelcomeTitle || 'Meet your next Tasco Auto model';
   const text = settings?.quoteWelcomeText || '';
+  const modelMeta = DEMO_MODELS.find((model) => model.quote.productSku === quote?.productSku);
 
   const paragraphs = text
     ? text.split(/(?<=\.)\s+/).reduce<string[]>((acc, sentence, index) => {
@@ -30,12 +32,12 @@ export const Welcome = () => {
             {loading ? (
               <div className="flex items-center gap-3">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-brandSecondary border-t-transparent" />
-                <span className="text-sm text-gray-600">Preparing your studio...</span>
+                <span className="text-sm text-gray-600">Preparing the Tasco Auto catalog...</span>
               </div>
             ) : (
               <>
                 <p className="mb-4 text-xs uppercase tracking-[0.35em] text-brandSecondary/55">
-                  Personalized Build Experience
+                  Published Model Research
                 </p>
                 <h1 className="mb-7 max-w-lg text-4xl font-semibold tracking-tight text-brandSecondary lg:text-5xl">
                   {title}
@@ -61,8 +63,8 @@ export const Welcome = () => {
         <div className="relative hidden overflow-hidden lg:block">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.85),transparent_34%),linear-gradient(150deg,#16202a_0%,#1f2a37_38%,#445365_100%)]" />
           <img
-            src="/visuals/aurix-hero-ev.svg"
-            alt="Aurix electric vehicle"
+            src={modelMeta?.heroImage || DEMO_MODELS[0]?.heroImage}
+            alt={modelMeta ? `${modelMeta.name} official image` : 'Tasco Auto model'}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
