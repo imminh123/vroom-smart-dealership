@@ -80,7 +80,7 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'eclipse-gt',
     productSku: 'ARX-ECLIPSE-GT',
-    productName: 'Vroom Eclipse GT',
+    productName: 'Vroom Summit',
     tagline: 'A low, elegant fastback tuned for long-range daily speed.',
     summary: 'Long-range fastback with dual-motor pace, a quiet cabin, and a design-led interior.',
     dealerName: 'Vroom Studio Ho Chi Minh City',
@@ -113,7 +113,7 @@ const CAR_MODELS: CarModelSpec[] = [
         id: 'paint',
         name: 'Exterior Paint',
         options: [
-          { sku: 'ECL-PAINT-GRAPHITE', name: 'Graphite Mist', price: 0, description: 'A satin-inspired metallic grey that emphasizes the Eclipse GT silhouette.', defaultOption: true },
+          { sku: 'ECL-PAINT-GRAPHITE', name: 'Graphite Mist', price: 0, description: 'A satin-inspired metallic grey that emphasizes the Summit silhouette.', defaultOption: true },
           { sku: 'ECL-PAINT-WHITE', name: 'Glacier White', price: 18_000_000, description: 'Bright pearl white that makes the fastback proportions feel lighter and more architectural.' },
           { sku: 'ECL-PAINT-RED', name: 'Solar Red', price: 28_000_000, description: 'A deep, performance-led red with a rich, lacquered finish.' },
         ],
@@ -136,7 +136,7 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'atlas-touring',
     productSku: 'ARX-ATLAS-TOURING',
-    productName: 'Vroom Atlas Touring',
+    productName: 'Vroom Horizon',
     tagline: 'A luxury electric wagon built for family mileage and fast weekends away.',
     summary: 'Spacious electric touring wagon with premium seating, flexible cargo room, and effortless long-distance comfort.',
     dealerName: 'Vroom Studio Hanoi',
@@ -169,7 +169,7 @@ const CAR_MODELS: CarModelSpec[] = [
         id: 'paint',
         name: 'Exterior Paint',
         options: [
-          { sku: 'ATL-PAINT-NIGHT', name: 'Midnight Sapphire', price: 0, description: 'A deep blue-black that gives the Atlas a refined touring presence.', defaultOption: true },
+          { sku: 'ATL-PAINT-NIGHT', name: 'Midnight Sapphire', price: 0, description: 'A deep blue-black that gives the Horizon a refined touring presence.', defaultOption: true },
           { sku: 'ATL-PAINT-SILVER', name: 'Alpine Silver', price: 15_000_000, description: 'Clean metallic silver that suits the long roofline beautifully.' },
           { sku: 'ATL-PAINT-FOREST', name: 'Forest Graphite', price: 24_000_000, description: 'A moody green-grey for a more understated, premium look.' },
         ],
@@ -196,7 +196,7 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'nova-rs',
     productSku: 'ARX-NOVA-RS',
-    productName: 'Vroom Nova RS',
+    productName: 'Vroom Pulse',
     tagline: 'A compact sport sedan with instant torque and a design-forward cabin.',
     summary: 'Compact performance EV that blends city agility with a bold, digital-first interior.',
     dealerName: 'Vroom Studio Da Nang',

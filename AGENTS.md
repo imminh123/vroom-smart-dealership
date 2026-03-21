@@ -51,7 +51,7 @@ All state via React Context (`src/contexts/`):
 
 ### Data Flow
 
-All vehicle data is demo-only (`src/data/`). No live dealer API. `demoQuotes.ts` holds three pre-built quotes (Eclipse GT, Atlas Touring, Nova RS). `productDescriptions.ts` drives specs/options.
+All vehicle data is demo-only (`src/data/`). No live dealer API. `demoQuotes.ts` holds the current pre-built lineup and `productDescriptions.ts` drives specs/options.
 
 ### Option Constraints System
 
