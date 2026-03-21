@@ -4,6 +4,7 @@ import { useQuote } from "@/hooks/useQuote";
 
 interface QuoteContextType {
   quote: Quote | null;
+  activeModelName: string | null;
   loading: boolean;
   error: string | null;
 }

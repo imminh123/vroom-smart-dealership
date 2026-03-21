@@ -27,7 +27,7 @@ const getVideoForSku = (sku: string): string => {
 };
 
 export const Specifications = () => {
-  const { quote } = useQuoteContext();
+  const { quote, activeModelName } = useQuoteContext();
 
   const {
     isDirty,
@@ -181,7 +181,7 @@ export const Specifications = () => {
       sidebar={
         <>
           <VroomConciergeChat
-            vehicleName={getLocalizedText(productData.name)}
+            vehicleName={activeModelName || getLocalizedText(productData.name)}
             availableSpecs={availableSpecs}
             onApplySpec={handleApplySpec}
             offerPreview={offerPreview}
