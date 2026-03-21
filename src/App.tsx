@@ -6,11 +6,13 @@ import { QuoteProvider } from './contexts/QuoteContext'
 import { ChatProvider } from './contexts/ChatContext'
 import { ConfigurationProvider } from './contexts/ConfigurationContext'
 import { TextEditProvider } from './contexts/TextEditContext'
+import { ProfileProvider } from './contexts/ProfileContext'
 import { Dashboard } from './pages/Dashboard'
 import { Quote } from './pages/Quote'
 import { Specifications } from './pages/Specifications'
 import { ModelSelector } from './pages/ModelSelector'
 import { LegacyModelSelector } from './pages/LegacyModelSelector'
+import { Recommendations } from './pages/Recommendations'
 import { trackPageView } from './lib/analytics'
 
 function AppRoutes() {
@@ -24,7 +26,9 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<ModelSelector />} />
       <Route path="/models" element={<Navigate to="/" replace />} />
-      <Route path="/showroom" element={<LegacyModelSelector />} />
+      <Route path="/recommendations" element={<Recommendations />} />
+      <Route path="/showroom" element={<Recommendations />} />
+      <Route path="/showroom-legacy" element={<LegacyModelSelector />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/quote" element={<Quote />} />
       <Route path="/specifications" element={<Specifications />} />
@@ -41,11 +45,13 @@ function App() {
     <BrowserRouter>
       <QuoteProvider>
         <ConfigurationProvider>
-          <TextEditProvider>
-            <ChatProvider>
-              <AppRoutes />
-            </ChatProvider>
-          </TextEditProvider>
+          <ProfileProvider>
+            <TextEditProvider>
+              <ChatProvider>
+                <AppRoutes />
+              </ChatProvider>
+            </TextEditProvider>
+          </ProfileProvider>
         </ConfigurationProvider>
       </QuoteProvider>
     </BrowserRouter>

@@ -6,7 +6,7 @@ import { CarIllustration } from '@/components/CarIllustration';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
-import { ProfileProvider, useProfile } from '@/contexts/ProfileContext';
+import { useProfile } from '@/contexts/ProfileContext';
 import type { CustomerProfileDraft } from '@/types/customerProfile';
 
 type ProfileFieldKey = keyof CustomerProfileDraft;
@@ -186,7 +186,7 @@ const ProfileScreen = () => {
       ...profile,
     });
 
-    navigate(`/showroom${location.search}`);
+    navigate(`/recommendations${location.search}`);
   };
 
   return (
@@ -336,8 +336,4 @@ const ProfileScreen = () => {
   );
 };
 
-export const ModelSelector = () => (
-  <ProfileProvider>
-    <ProfileScreen />
-  </ProfileProvider>
-);
+export const ModelSelector = () => <ProfileScreen />;
