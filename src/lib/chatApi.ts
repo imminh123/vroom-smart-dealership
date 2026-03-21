@@ -47,11 +47,11 @@ export async function requestAdvisorReply(params: {
   const payload = (await response.json()) as ChatApiResponse;
 
   if (!response.ok) {
-    throw new Error(payload.error || 'Unable to reach the Aurix guide.');
+    throw new Error(payload.error || 'Unable to reach the Tasco Auto guide.');
   }
 
   if (!payload.reply) {
-    throw new Error('Aurix guide returned an empty response.');
+    throw new Error('Tasco Auto guide returned an empty response.');
   }
 
   return payload.reply;

@@ -12,8 +12,8 @@ interface ChatInterfaceProps {
 }
 
 const quickReplies = [
-  "Tell me more about this build",
-  "What paint and interior combination works best?",
+  "Which brands does Tasco Auto distribute?",
+  "Tell me about Geely, Volvo, Lynk & Co, and Zeekr",
 ];
 
 const TypingIndicator = () => (
@@ -159,7 +159,7 @@ export const ChatInterface = ({ className }: ChatInterfaceProps) => {
           </div>
         )}
         <h3 className="font-semibold text-brandSecondary mb-4 relative z-10" style={{ fontSize: '0.8rem', opacity: 0.5 }}>
-          Aurix Product Guide
+          Tasco Auto Knowledge Base
         </h3>
 
       {/* Messages Area */}
