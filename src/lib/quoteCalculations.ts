@@ -152,7 +152,7 @@ export const formatCurrency = (
     .split(',')
     .join(currency?.thousandSeparator ?? ',');
 
-  const symbol = currency?.symbol || 'EUR';
+  const symbol = currency?.symbol || 'VND';
 
   if (currency?.position === "before") {
     return `${symbol}${formatted}`;
