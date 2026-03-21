@@ -13,7 +13,7 @@ type ChatMessage = UIMessage;
 type ToolPart = Extract<ChatMessage['parts'][number], { type: `tool-${string}` }>;
 
 const STARTER_PROMPTS = [
-  'Which Aurix model is best for a family of four?',
+  'Which Vroom model is best for a family of four?',
   'Estimate the Horizon payment with $8,000 down over 60 months at 4.9% APR.',
   'I live in an apartment. What charging setup makes sense?',
 ];
@@ -93,7 +93,7 @@ function ToolCallCard({
   );
 }
 
-export function AurixConciergeChat() {
+export function VroomConciergeChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('');
   const transport = useMemo(() => new DefaultChatTransport({ api: '/api/concierge-chat' }), []);
@@ -130,7 +130,7 @@ export function AurixConciergeChat() {
             <Bot className="h-6 w-6" />
           </span>
           <div>
-            <CardTitle className="text-3xl font-semibold tracking-tight">Aurix Concierge</CardTitle>
+            <CardTitle className="text-3xl font-semibold tracking-tight">Vroom Concierge</CardTitle>
             <CardDescription className="mt-1 text-slate-200">
               Standalone AI SDK chat with live tool calls for models, finance, and charging advice.
             </CardDescription>
@@ -140,7 +140,7 @@ export function AurixConciergeChat() {
         <div className="grid gap-3 md:grid-cols-3">
           <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
             <p className="text-xs uppercase tracking-[0.18em] text-slate-300">Model lookup</p>
-            <p className="mt-2 text-sm text-slate-100">Gets curated specs and positioning for the Aurix lineup.</p>
+            <p className="mt-2 text-sm text-slate-100">Gets curated specs and positioning for the Vroom lineup.</p>
           </div>
           <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
             <p className="text-xs uppercase tracking-[0.18em] text-slate-300">Finance math</p>
@@ -178,7 +178,7 @@ export function AurixConciergeChat() {
             <div className="flex-1 space-y-5 overflow-y-auto bg-[linear-gradient(180deg,_#fff,_#f8fafc)] px-6 py-6">
               {messages.length === 0 ? (
                 <div className="rounded-[1.75rem] border border-dashed border-slate-300 bg-white/80 p-8 text-slate-600 shadow-sm">
-                  <p className="text-lg font-medium text-slate-900">Ask about the Aurix lineup.</p>
+                  <p className="text-lg font-medium text-slate-900">Ask about the Vroom lineup.</p>
                   <p className="mt-2 text-sm leading-6">
                     This chat is fully isolated from the existing app state. It talks only to
                     <code className="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">/api/concierge-chat</code>
@@ -235,7 +235,7 @@ export function AurixConciergeChat() {
               {isBusy ? (
                 <div className="flex justify-start">
                   <div className="rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-500 shadow-sm">
-                    Aurix Concierge is thinking...
+                    Vroom Concierge is thinking...
                   </div>
                 </div>
               ) : null}

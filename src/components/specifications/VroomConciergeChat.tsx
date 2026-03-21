@@ -24,7 +24,7 @@ export interface SpecChatOption {
   selected: boolean;
 }
 
-interface AurixConciergeChatProps {
+interface VroomConciergeChatProps {
   vehicleName: string;
   availableSpecs: SpecChatOption[];
   onApplySpec: (type: SpecChatOption['type'], sku: string) => void;
@@ -145,13 +145,13 @@ function ToolSuggestion({
   );
 }
 
-export function AurixConciergeChat({
+export function VroomConciergeChat({
   vehicleName,
   availableSpecs,
   onApplySpec,
   offerPreview,
   highlightPrompt,
-}: AurixConciergeChatProps) {
+}: VroomConciergeChatProps) {
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const bootstrappedRef = useRef(false);
@@ -228,7 +228,7 @@ export function AurixConciergeChat({
           <MessageSquare className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">Aurix Concierge</p>
+          <p className="text-sm font-semibold text-slate-900">Vroom Concierge</p>
           <p className="text-xs text-slate-500">Ask for paint, interior, or driver assistance help.</p>
         </div>
       </div>

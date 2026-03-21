@@ -4,7 +4,7 @@ Smart Dealership is a React + Vite configurator for premium electric cars. It us
 
 ## Current Scope
 
-- Model selection for three Aurix demo vehicles
+- Model selection for three Vroom demo vehicles
 - Dashboard with branded hero visuals and quote summary
 - Configuration workspace with option constraints and live visual feedback
 - Offer view with equipment breakdown and local change / reserve flows
@@ -113,4 +113,4 @@ api/
 
 - Demo vehicle data lives in `src/data/carCatalog.ts`.
 - The app no longer depends on the original external quote API flow.
-- The current UI is optimized around the Aurix car experience, not the original reference project.
+- The current UI is optimized around the Vroom car experience, not the original reference project.

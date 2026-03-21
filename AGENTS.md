@@ -20,7 +20,7 @@ There are no test scripts — no test framework is configured.
 
 ## Architecture
 
-**React 18 SPA** (Vite + TypeScript) with Vercel serverless API routes. Premium EV car configurator for a fictional brand "Aurix."
+**React 18 SPA** (Vite + TypeScript) with Vercel serverless API routes. Premium EV car configurator for a fictional brand "Vroom."
 
 ### Routing (`src/App.tsx`)
 
@@ -51,7 +51,7 @@ All state via React Context (`src/contexts/`):
 
 ### Data Flow
 
-All vehicle data is demo-only (`src/data/`). No live dealer API. `demoQuotes.ts` holds three pre-built quotes (Eclipse GT, Atlas Touring, Nova RS). `productDescriptions.ts` drives specs/options.
+All vehicle data is demo-only (`src/data/`). No live dealer API. `demoQuotes.ts` holds the current pre-built lineup and `productDescriptions.ts` drives specs/options.
 
 ### Option Constraints System
 
@@ -59,7 +59,7 @@ All vehicle data is demo-only (`src/data/`). No live dealer API. `demoQuotes.ts`
 
 ### Theming
 
-`applyAppTheme()` in `src/lib/theme.ts` injects brand colors as CSS variables. Tailwind config references these vars (`brandHighlight`, `brandSecondary`). Currently uses Aurix theme (warm gold + navy).
+`applyAppTheme()` in `src/lib/theme.ts` injects brand colors as CSS variables. Tailwind config references these vars (`brandHighlight`, `brandSecondary`). Currently uses Vroom theme (warm gold + navy).
 
 ### SVG Visuals
 

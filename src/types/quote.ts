@@ -1,5 +1,5 @@
 /**
- * Shared quote and pricing types used by the Aurix demo app.
+ * Shared quote and pricing types used by the Vroom demo app.
  */
 
 export type QuoteStatus = 'draft' | 'open' | 'won' | 'lost';

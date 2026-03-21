@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 
-const BOOTSTRAP_PROMPT_PREFIX = 'Aurix recommendation bootstrap:';
+const BOOTSTRAP_PROMPT_PREFIX = 'Vroom recommendation bootstrap:';
 
 type RecommendationComparison = {
   budgetFit: string;
@@ -178,7 +178,7 @@ export function RecommendationsConciergeChat({
           <MessageSquare className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">Aurix Concierge</p>
+          <p className="text-sm font-semibold text-slate-900">Vroom Concierge</p>
           <p className="text-xs text-slate-500">I’ll ask a few quick questions to narrow the shortlist.</p>
         </div>
       </div>

@@ -11,15 +11,15 @@ const VND = {
 };
 
 const BASE_SETTINGS: SettingsSnapshot = {
-  companyName: 'Aurix Studio Vietnam',
+  companyName: 'Vroom Studio Vietnam',
   quoteWelcomeTitle: 'Build An EV That Fits Premium Ownership In Vietnam',
   quoteWelcomeText:
-    'Welcome to the Aurix digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration with pricing localized for Vietnam in VND.',
-  contactDetails: 'studio@aurixmotors.com | 028 7300 1988',
+    'Welcome to the Vroom digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration with pricing localized for Vietnam in VND.',
+  contactDetails: 'studio@vroommotors.com | 028 7300 1988',
   offerValidity: 'Offer valid for 14 days.',
   terms: [],
   paymentAndDeliveryTerms: 'A refundable reservation secures your production slot. Final payment is due before delivery.',
-  additionalInformation: 'All vehicles shown are localized demo configurations for the Aurix Studio Vietnam experience.',
+  additionalInformation: 'All vehicles shown are localized demo configurations for the Vroom Studio Vietnam experience.',
   pricingInformation: 'Pricing is shown in VND. Registration, insurance, and license-plate costs may vary by province and are not included unless stated otherwise.',
   vatPercent: 10,
   stateTaxPercent: 0,
@@ -78,21 +78,21 @@ type CarModelSpec = {
 
 const CAR_MODELS: CarModelSpec[] = [
   {
-    slug: 'geely-monjaro',
-    productSku: 'TASCO-GEELY-MONJARO',
-    productName: 'Geely Monjaro',
-    tagline: 'Premium D-SUV with a 2.0TD drivetrain, AWD, and a tech-heavy executive cabin.',
-    summary: 'The Monjaro brings Geely\'s larger premium SUV formula to Vietnam with 238 hp, 350 Nm, 8AT AWD hardware, and a high-spec interior built around Geely One OS.',
-    dealerName: 'Geely Vietnam / Tasco Auto',
-    rangeMiles: '680 km',
-    zeroToSixty: '7.5 sec',
-    cargo: '570 L',
-    bodyStyle: 'D-SUV',
-    basePrice: 1_149_000_000,
-    preDeliveryCost: 15_000_000,
-    shipmentTransport: 0,
+    slug: 'eclipse-gt',
+    productSku: 'ARX-ECLIPSE-GT',
+    productName: 'Vroom Summit',
+    tagline: 'A low, elegant fastback tuned for long-range daily speed.',
+    summary: 'Long-range fastback with dual-motor pace, a quiet cabin, and a design-led interior.',
+    dealerName: 'Vroom Studio Ho Chi Minh City',
+    rangeMiles: '660 km',
+    zeroToSixty: '3.8 sec',
+    cargo: '793 L',
+    bodyStyle: 'Fastback GT',
+    basePrice: 2_890_000_000,
+    preDeliveryCost: 18_000_000,
+    shipmentTransport: 12_000_000,
     dealershipExtras: [
-      { sku: 'MONJARO-EXTRA-ACCESSORIES', name: 'Geely Monjaro genuine accessories package', priceLocal: 12_000_000 },
+      { sku: 'ECL-EXTRA-CHARGER', name: 'Vroom home charger consultation', priceLocal: 16_500_000 },
     ],
     standardEquipment: [
       {
@@ -113,7 +113,7 @@ const CAR_MODELS: CarModelSpec[] = [
         id: 'paint',
         name: 'Exterior Paint',
         options: [
-          { sku: 'ECL-PAINT-GRAPHITE', name: 'Graphite Mist', price: 0, description: 'A satin-inspired metallic grey that emphasizes the Eclipse GT silhouette.', defaultOption: true },
+          { sku: 'ECL-PAINT-GRAPHITE', name: 'Graphite Mist', price: 0, description: 'A satin-inspired metallic grey that emphasizes the Summit silhouette.', defaultOption: true },
           { sku: 'ECL-PAINT-WHITE', name: 'Glacier White', price: 18_000_000, description: 'Bright pearl white that makes the fastback proportions feel lighter and more architectural.' },
           { sku: 'ECL-PAINT-RED', name: 'Solar Red', price: 28_000_000, description: 'A deep, performance-led red with a rich, lacquered finish.' },
         ],
@@ -136,10 +136,10 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'atlas-touring',
     productSku: 'ARX-ATLAS-TOURING',
-    productName: 'Aurix Atlas Touring',
+    productName: 'Vroom Horizon',
     tagline: 'A luxury electric wagon built for family mileage and fast weekends away.',
     summary: 'Spacious electric touring wagon with premium seating, flexible cargo room, and effortless long-distance comfort.',
-    dealerName: 'Aurix Studio Hanoi',
+    dealerName: 'Vroom Studio Hanoi',
     rangeMiles: '631 km',
     zeroToSixty: '4.6 sec',
     cargo: '1.161 L',
@@ -169,7 +169,7 @@ const CAR_MODELS: CarModelSpec[] = [
         id: 'paint',
         name: 'Exterior Paint',
         options: [
-          { sku: 'ATL-PAINT-NIGHT', name: 'Midnight Sapphire', price: 0, description: 'A deep blue-black that gives the Atlas a refined touring presence.', defaultOption: true },
+          { sku: 'ATL-PAINT-NIGHT', name: 'Midnight Sapphire', price: 0, description: 'A deep blue-black that gives the Horizon a refined touring presence.', defaultOption: true },
           { sku: 'ATL-PAINT-SILVER', name: 'Alpine Silver', price: 15_000_000, description: 'Clean metallic silver that suits the long roofline beautifully.' },
           { sku: 'ATL-PAINT-FOREST', name: 'Forest Graphite', price: 24_000_000, description: 'A moody green-grey for a more understated, premium look.' },
         ],
@@ -196,10 +196,10 @@ const CAR_MODELS: CarModelSpec[] = [
   {
     slug: 'nova-rs',
     productSku: 'ARX-NOVA-RS',
-    productName: 'Aurix Nova RS',
+    productName: 'Vroom Pulse',
     tagline: 'A compact sport sedan with instant torque and a design-forward cabin.',
     summary: 'Compact performance EV that blends city agility with a bold, digital-first interior.',
-    dealerName: 'Aurix Studio Da Nang',
+    dealerName: 'Vroom Studio Da Nang',
     rangeMiles: '544 km',
     zeroToSixty: '3.4 sec',
     cargo: '538 L',
@@ -372,8 +372,8 @@ function buildQuote(model: CarModelSpec, productData: ProductData): Quote {
   return {
     id: `quote-${model.slug}`,
     userId: 'demo-user',
-    email: 'driver@aurixmotors.com',
-    recipientEmail: 'studio@aurixmotors.com',
+    email: 'driver@vroommotors.com',
+    recipientEmail: 'studio@vroommotors.com',
     productSku: model.productSku,
     createdAt: '2026-03-20T10:00:00.000Z',
     dealershipId: `dealer-${model.slug}`,

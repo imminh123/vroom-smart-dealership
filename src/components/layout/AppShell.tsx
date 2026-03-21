@@ -19,12 +19,8 @@ export const AppShell = ({ sidebar, children }: AppShellProps) => {
 
   const isActive = (path: string) => location.pathname === path;
 
-  // Preserve query params across the main flow, but keep /specifications clean.
+  // Preserve the active model across the main flow, including specifications.
   const getNavPath = (path: string) => {
-    if (path === '/specifications') {
-      return path;
-    }
-
     const params = new URLSearchParams(location.search);
     const persistedModel = window.sessionStorage.getItem(LAST_SELECTED_MODEL_KEY);
 

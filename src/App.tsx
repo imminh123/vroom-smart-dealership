@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import './App.css'
-import { applyAppTheme, aurixHighlightColors, aurixSecondaryColors } from './lib/theme'
+import { applyAppTheme, vroomHighlightColors, vroomSecondaryColors } from './lib/theme'
 import { QuoteProvider } from './contexts/QuoteContext'
 import { ChatProvider } from './contexts/ChatContext'
 import { ConfigurationProvider } from './contexts/ConfigurationContext'
@@ -40,7 +40,7 @@ function AppRoutes() {
 
 function App() {
   useEffect(() => {
-    applyAppTheme(aurixHighlightColors, aurixSecondaryColors)
+    applyAppTheme(vroomHighlightColors, vroomSecondaryColors)
   }, [])
 
   return (

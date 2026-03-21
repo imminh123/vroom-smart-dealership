@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { OptionsPanel } from "@/components/specifications/OptionsPanel";
 import { ConfigImage, VIDEO_MAP } from "@/components/specifications/ConfigImage";
-import { AurixConciergeChat, type SpecChatOption } from "@/components/specifications/AurixConciergeChat";
+import { VroomConciergeChat, type SpecChatOption } from "@/components/specifications/VroomConciergeChat";
 import { SpecHighlights, type SpecHighlight } from "@/components/specifications/SpecHighlights";
 import { TextEditsFab } from "@/components/TextEditsFab";
 import { useQuoteContext } from "@/contexts/QuoteContext";
@@ -27,7 +27,7 @@ const getVideoForSku = (sku: string): string => {
 };
 
 export const Specifications = () => {
-  const { quote } = useQuoteContext();
+  const { quote, activeModelName } = useQuoteContext();
 
   const {
     isDirty,
@@ -180,8 +180,8 @@ export const Specifications = () => {
     <AppShell
       sidebar={
         <>
-          <AurixConciergeChat
-            vehicleName={getLocalizedText(productData.name)}
+          <VroomConciergeChat
+            vehicleName={activeModelName || getLocalizedText(productData.name)}
             availableSpecs={availableSpecs}
             onApplySpec={handleApplySpec}
             offerPreview={offerPreview}

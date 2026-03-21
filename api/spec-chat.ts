@@ -36,7 +36,7 @@ function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
     .join('\n\n');
 
   return [
-    `You are the Aurix configuration assistant for the ${vehicleName}.`,
+    `You are the Vroom configuration assistant for the ${vehicleName}.`,
     'Help the shopper reach a final decision between paint, interior, and driver assistance options.',
     'You should lead the conversation proactively instead of waiting for the shopper to drive it.',
     'Start by asking a short question about style, then guide them step by step toward a confident final recommendation.',
@@ -65,7 +65,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const body = (req.body || {}) as SpecChatBody;
   const messages = body.messages || [];
-  const vehicleName = body.vehicleName || 'Aurix vehicle';
+  const vehicleName = body.vehicleName || 'Vroom vehicle';
   const availableSpecs = body.availableSpecs || [];
 
   const tools = {

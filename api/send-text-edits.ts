@@ -51,8 +51,8 @@ function buildEmailHtml(edits: TextEdit[]): string {
     </div>
 
     <p style="margin:24px 0 0;font-size:13px;color:#9ca3af;">
-      This email was sent automatically from the Aurix Drive Studio debug mode.
-      Please contact <a href="mailto:studio@aurixmotors.com" style="color:#9ca3af;">studio@aurixmotors.com</a> for technical support.
+      This email was sent automatically from the Vroom Drive Studio debug mode.
+      Please contact <a href="mailto:studio@vroommotors.com" style="color:#9ca3af;">studio@vroommotors.com</a> for technical support.
     </p>
   </div>`;
 }
@@ -78,8 +78,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const { error } = await resend.emails.send({
-      from: 'Aurix Drive Studio <noreply@aurixmotors.com>',
-      to: body.recipientEmail || 'studio@aurixmotors.com',
+      from: 'Vroom Drive Studio <noreply@vroommotors.com>',
+      to: body.recipientEmail || 'studio@vroommotors.com',
       subject: 'Equipment text edits',
       html: buildEmailHtml(body.edits),
     });

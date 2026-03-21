@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Quote } from '@/types/quote';
 import { getDemoModel } from '@/lib/config';
-import { DEMO_QUOTES_BY_SLUG } from '@/data/demoQuotes';
+import { DEMO_MODELS, DEMO_QUOTES_BY_SLUG } from '@/data/demoQuotes';
 import { LEGACY_DEMO_QUOTES_BY_SLUG } from '@/data/legacyMockCatalog';
 
 const AVAILABLE_MODELS = Object.keys(DEMO_QUOTES_BY_SLUG);
@@ -61,5 +61,11 @@ export const useQuote = () => {
     return DEMO_QUOTES_BY_SLUG[activeModel] ?? DEMO_QUOTES_BY_SLUG[DEFAULT_MODEL];
   }, [isSpecificationsPage, requestedModel]);
 
-  return { quote, loading: false, error: null };
+  const activeModelName = useMemo(() => {
+    const persistedModel = findModel(window.sessionStorage.getItem(LAST_SELECTED_MODEL_KEY));
+    const activeModel = requestedModel || persistedModel || DEFAULT_MODEL;
+    return DEMO_MODELS.find((model) => model.slug === activeModel)?.name ?? null;
+  }, [requestedModel]);
+
+  return { quote, activeModelName, loading: false, error: null };
 };
