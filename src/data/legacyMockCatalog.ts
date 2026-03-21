@@ -96,16 +96,16 @@ const CAR_MODELS: CarModelSpec[] = [
     ],
     standardEquipment: [
       {
-        title: 'Performance',
-        items: ['Dual-motor all-wheel drive', 'Adaptive air suspension', 'Torque-vector rear axle'],
+        title: 'Powertrain',
+        items: ['2.0TD engine with 8-speed automatic transmission', 'AWD with intelligent torque distribution', '238 hp / 350 Nm output'],
       },
       {
-        title: 'Cabin',
-        items: ['Panoramic glass roof', '14-speaker spatial audio', 'Heated front and rear seats'],
+        title: 'Interior & Comfort',
+        items: ['12-way power driver seat with massage function', '3-zone climate control with PM2.5 filtration', 'Panoramic sunroof with one-touch operation'],
       },
       {
-        title: 'Charging & Safety',
-        items: ['22 kW AC charging', 'Hands-on highway assist', '360-degree camera system'],
+        title: 'Chassis & Safety',
+        items: ['CCD continuously controlled damping', '540-degree camera view', 'AEB, BSD, LKA, ACC, SLIF, TSI, and RCTA support'],
       },
     ],
     selectGroups: [

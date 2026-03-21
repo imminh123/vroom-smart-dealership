@@ -349,9 +349,24 @@ const buildRecommendationSummary = (
   return `${base} ${motion}`;
 };
 
+const getDeterministicOffset = (seed: string) => {
+  let hash = 0;
+
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 997;
+  }
+
+  return (hash % 7) - 3;
+};
+
 const getMatchScore = (recommendation: Recommendation, profile: CustomerProfileDraft, selections: SelectionRecord[]) => {
   const profileHits = recommendation.matchTags.filter((tag) => Boolean(profile[tag])).length;
-  return Math.min(98, 76 + profileHits * 5 + selections.length * 2);
+  const profileSeed = recommendation.matchTags.map((tag) => profile[tag] || '').join('|');
+  const selectionSeed = selections.map((selection) => selection.label).join('|');
+  const scoreOffset = getDeterministicOffset(`${recommendation.id}|${profileSeed}|${selectionSeed}`);
+  const monjaroBonus = recommendation.id === 'monjaro-executive-suv' ? 4 : 0;
+
+  return Math.max(74, Math.min(98, 76 + profileHits * 5 + selections.length * 2 + scoreOffset + monjaroBonus));
 };
 
 const matchStageOptionFromMessage = (message: string, stage: NarrowingStage | null): StageOption | null => {

@@ -198,9 +198,9 @@ const ProfileScreen = () => {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-[linear-gradient(135deg,#f5f1eb_0%,#edf1f5_48%,#dbe3eb_100%)]">
-      <div className="grid h-full lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-        <div className="flex h-full min-h-0 flex-col px-6 py-5 md:px-10 md:py-6 lg:px-12 lg:py-7 xl:px-14">
+    <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(135deg,#f5f1eb_0%,#edf1f5_48%,#dbe3eb_100%)] lg:h-screen lg:overflow-hidden">
+      <div className="grid min-h-screen lg:h-full lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
+        <div className="flex min-h-0 flex-col px-6 py-5 md:px-10 md:py-6 lg:h-full lg:px-12 lg:py-7 xl:px-14">
           <BrandMark className="mb-5 lg:mb-6" />
 
           <div className="max-w-4xl">
@@ -212,8 +212,8 @@ const ProfileScreen = () => {
             </p>
           </div>
 
-          <div className="mt-5 flex min-h-0 flex-1 flex-col justify-center">
-            <section className="flex h-full min-h-0 w-full max-w-[980px] flex-col rounded-[34px] border border-white/70 bg-white/84 p-5 shadow-[0_24px_70px_rgba(29,43,56,0.08)] backdrop-blur md:p-6 lg:max-h-[calc(100vh-16rem)]">
+          <div className="mt-5 flex min-h-0 flex-col justify-center lg:flex-1">
+            <section className="flex min-h-0 w-full max-w-[980px] flex-col rounded-[34px] border border-white/70 bg-white/84 p-5 shadow-[0_24px_70px_rgba(29,43,56,0.08)] backdrop-blur md:p-6 lg:h-full lg:max-h-[calc(100vh-14rem)]">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.28em] text-brandSecondary/45">
@@ -244,7 +244,7 @@ const ProfileScreen = () => {
                 </span>
               </div>
 
-              <div className="mt-5 grid min-h-0 flex-1 auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:auto-rows-fr xl:grid-cols-3">
                 {activeField.choices.map((choice) => {
                   const active = activeValue === choice.value;
 
@@ -254,23 +254,28 @@ const ProfileScreen = () => {
                       type="button"
                       onClick={() => handleChoiceSelect(choice.value)}
                       className={cn(
-                        'group flex min-h-0 flex-col justify-between rounded-[24px] border px-5 py-4 text-left transition-all duration-200',
+                        'group flex min-h-0 min-w-0 flex-col justify-between rounded-[24px] border px-5 py-4 text-left transition-all duration-200',
                         active
                           ? 'border-brandSecondary bg-brandSecondary text-white shadow-[0_18px_40px_rgba(18,26,34,0.16)]'
                           : 'border-black/5 bg-white text-brandSecondary hover:-translate-y-0.5 hover:border-brandSecondary/20 hover:bg-white',
                       )}
                       aria-pressed={active}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="text-base font-medium leading-6">{choice.label}</span>
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+                        <span className="min-w-0 break-words text-base font-medium leading-6">{choice.label}</span>
                         <span
                           className={cn(
-                            'mt-1 h-2.5 w-2.5 rounded-full transition-colors',
+                            'mt-1 h-2.5 w-2.5 shrink-0 rounded-full transition-colors',
                             active ? 'bg-brandHighlight-200' : 'bg-brandSecondary/20 group-hover:bg-brandSecondary/40',
                           )}
                         />
                       </div>
-                      <p className={cn('mt-3 text-sm leading-6', active ? 'text-white/76' : 'text-brandSecondary/58')}>
+                      <p
+                        className={cn(
+                          'mt-3 min-w-0 break-words text-sm leading-6',
+                          active ? 'text-white/76' : 'text-brandSecondary/58',
+                        )}
+                      >
                         {choice.detail}
                       </p>
                     </button>
