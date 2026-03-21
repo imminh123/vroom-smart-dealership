@@ -4,7 +4,7 @@ import { convertToModelMessages, streamText, validateUIMessages, type UIMessage 
 import { z } from 'zod';
 
 interface SpecOption {
-  type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
+  type: string;
   sku: string;
   name: string;
   description: string;
@@ -21,7 +21,7 @@ interface SpecChatBody {
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
 function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
-  const grouped = ['Exterior Paint', 'Interior Theme', 'Driver Assistance']
+  const grouped = Array.from(new Set(availableSpecs.map((option) => option.type)))
     .map((type) => {
       const entries = availableSpecs
         .filter((option) => option.type === type)
@@ -36,8 +36,8 @@ function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
     .join('\n\n');
 
   return [
-    `You are the Aurix configuration assistant for the ${vehicleName}.`,
-    'Help the shopper choose between paint, interior, and driver assistance options.',
+    `You are the vehicle configuration assistant for the ${vehicleName}.`,
+    'Help the shopper choose between the available official versions, trim themes, and option groups.',
     'Stay concise and practical.',
     'When recommending a concrete change, use the set_vehicle_spec tool with exactly two inputs: type and sku.',
     'Only call the tool with a SKU that exists in the provided catalog.',
@@ -67,7 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       description: 'Suggest a specific vehicle spec change for the configurator UI to apply.',
       inputSchema: z.object({
         type: z
-          .enum(['Exterior Paint', 'Interior Theme', 'Driver Assistance'])
+          .string()
           .describe('The type of specification to update'),
         sku: z.string().describe('The SKU to apply for that specification'),
       }),

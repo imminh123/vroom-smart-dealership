@@ -7,7 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button';
 
 export interface SpecChatOption {
-  type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
+  type: string;
   sku: string;
   name: string;
   description: string;
@@ -139,15 +139,15 @@ export function AurixConciergeChat({
           <MessageSquare className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-sm font-semibold text-slate-900">Aurix Concierge</p>
-          <p className="text-xs text-slate-500">Ask for paint, interior, or driver assistance help.</p>
+          <p className="text-sm font-semibold text-slate-900">Configuration Concierge</p>
+          <p className="text-xs text-slate-500">Ask for help with versions, specs, or key equipment choices.</p>
         </div>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 px-4 py-4">
         {messages.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-4 text-sm leading-6 text-slate-600">
-            Ask about the current {vehicleName} setup, or describe the vibe you want and I can suggest a concrete spec change.
+            Ask about the current {vehicleName} setup, or describe what matters most and I can suggest a concrete spec change.
           </div>
         ) : null}
 
