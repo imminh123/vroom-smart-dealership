@@ -16,6 +16,10 @@ type Recommendation = {
   name: string;
   trim: string;
   bodyStyle: string;
+  vehicleType: 'suv' | 'sedan' | 'crossover';
+  size: 'compact' | 'mid-size' | 'large';
+  powertrain: 'ice' | 'ev' | 'phev';
+  fuelType: 'petrol' | 'electric' | 'hybrid';
   priceBand: string;
   thesis: string;
   strengths: string[];
@@ -57,6 +61,14 @@ type CriterionPrompt = {
   id: string;
   text: string;
 };
+
+type RecommendationFilterState = {
+  vehicleTypes?: Recommendation['vehicleType'][];
+  sizes?: Recommendation['size'][];
+  powertrains?: Recommendation['powertrain'][];
+  fuelTypes?: Recommendation['fuelType'][];
+  reason?: string;
+} | null;
 
 const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>> = {
   lifeStage: {
@@ -105,6 +117,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Lynk & Co 06',
     trim: 'Core Plus / Hyper Pro',
     bodyStyle: 'Compact urban SUV',
+    vehicleType: 'suv',
+    size: 'compact',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: '679m - 739m VND',
     thesis: 'The 06 adds a more style-led city-SUV option below 700m, with a youthful cabin, premium-badge pull, and a meaningful step-up safety story in Hyper Pro.',
     strengths: ['Best sub-700m premium feel', 'Youthful SUV styling', 'Strong city size'],
@@ -125,6 +141,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Geely Coolray',
     trim: 'Standard / Premium / Flagship',
     bodyStyle: 'B-SUV',
+    vehicleType: 'suv',
+    size: 'compact',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: '538m - 628m VND',
     thesis: 'This is the value-led urban entry point in the current Tasco-backed set, with compact size, punchy turbo performance, and published ADAS coverage.',
     strengths: ['Lowest official entry price', 'Strong city footprint', 'Turbo + ADAS combo'],
@@ -145,6 +165,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Lynk & Co 01',
     trim: 'Hyper / Hyper Pro | Louder',
     bodyStyle: 'Premium city SUV',
+    vehicleType: 'suv',
+    size: 'mid-size',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: '919m - 999m VND',
     thesis: 'The 01 is the balanced premium SUV in the middle of the market, bringing stronger cabin tech and a richer active-safety story than most value-led crossovers.',
     strengths: ['Strong all-rounder', '23-function ADAS story', 'Premium SUV feel under 1b'],
@@ -165,6 +189,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Geely EX5',
     trim: 'Pro / Max',
     bodyStyle: 'Electric crossover',
+    vehicleType: 'crossover',
+    size: 'mid-size',
+    powertrain: 'ev',
+    fuelType: 'electric',
     priceBand: '839m - 889m VND',
     thesis: 'The EX5 is the most balanced EV family choice in the set, pairing a 60.22 kWh battery with 495 km NEDC range and a feature-rich cabin.',
     strengths: ['EV sweet spot', '495 km published range', 'Family-friendly tech'],
@@ -185,6 +213,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Lynk & Co 08 EM-P',
     trim: 'Official Vietnam lineup',
     bodyStyle: 'Premium PHEV SUV',
+    vehicleType: 'suv',
+    size: 'mid-size',
+    powertrain: 'phev',
+    fuelType: 'hybrid',
     priceBand: 'From 1.299b VND',
     thesis: 'The 08 EM-P is the smartest bridge for buyers who want EV-like city use without giving up long-distance confidence, thanks to its long all-electric range and 1,400 km++ travel story.',
     strengths: ['Best hybrid-flex ownership path', '200 km EV range', 'High-end cabin feel'],
@@ -205,6 +237,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Geely Monjaro',
     trim: 'Premium / Flagship',
     bodyStyle: 'D-SUV',
+    vehicleType: 'suv',
+    size: 'large',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: '1.149b - 1.199b VND',
     thesis: 'Monjaro moves the shortlist into a larger executive SUV format, with AWD hardware, a spacious cabin, and stronger long-distance comfort.',
     strengths: ['Executive-size cabin', 'AWD + 8AT', 'Best highway comfort'],
@@ -225,6 +261,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Lynk & Co 09',
     trim: 'Official Vietnam configuration',
     bodyStyle: 'Large premium SUV',
+    vehicleType: 'suv',
+    size: 'large',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: 'From 2.199b VND',
     thesis: 'The 09 is the large-premium SUV answer here, prioritizing calm long-distance comfort, bigger-cabin presence, and a more traditional flagship-family brief than the sportier entries.',
     strengths: ['Largest SUV presence', 'Quiet flagship cabin', 'Strong executive-family fit'],
@@ -245,6 +285,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Volvo EC40',
     trim: 'Twin Motor AWD',
     bodyStyle: 'Electric crossover coupe',
+    vehicleType: 'crossover',
+    size: 'mid-size',
+    powertrain: 'ev',
+    fuelType: 'electric',
     priceBand: 'From 1.779b VND',
     thesis: 'EC40 is the premium EV flagship here, with the strongest acceleration, official Volvo Vietnam backing, and a more brand-led arrival experience.',
     strengths: ['Premium EV flagship', '408 hp performance', 'Volvo brand presence'],
@@ -265,6 +309,10 @@ const RECOMMENDATIONS: Recommendation[] = [
     name: 'Lynk & Co 03+',
     trim: 'Official Vietnam configuration',
     bodyStyle: 'Performance sedan',
+    vehicleType: 'sedan',
+    size: 'mid-size',
+    powertrain: 'ice',
+    fuelType: 'petrol',
     priceBand: 'From 1.899b VND',
     thesis: 'The 03+ is the emotional-performance wildcard in the shortlist, giving buyers a true sports-sedan identity instead of another premium SUV.',
     strengths: ['Most driver-focused option', 'AWD sports sedan', 'Strong visual presence'],
@@ -369,6 +417,41 @@ const getMatchScore = (recommendation: Recommendation, profile: CustomerProfileD
   return Math.max(74, Math.min(98, 76 + profileHits * 5 + selections.length * 2 + scoreOffset + monjaroBonus));
 };
 
+const matchesAiFilters = (recommendation: Recommendation, filters: RecommendationFilterState) => {
+  if (!filters) return true;
+
+  if (filters.vehicleTypes?.length && !filters.vehicleTypes.includes(recommendation.vehicleType)) {
+    return false;
+  }
+
+  if (filters.sizes?.length && !filters.sizes.includes(recommendation.size)) {
+    return false;
+  }
+
+  if (filters.powertrains?.length && !filters.powertrains.includes(recommendation.powertrain)) {
+    return false;
+  }
+
+  if (filters.fuelTypes?.length && !filters.fuelTypes.includes(recommendation.fuelType)) {
+    return false;
+  }
+
+  return true;
+};
+
+const formatFilterValue = (value: string) => value.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+
+const buildActiveFilterBadges = (filters: RecommendationFilterState) => {
+  if (!filters) return [];
+
+  return [
+    ...(filters.vehicleTypes || []).map((value) => `Type: ${formatFilterValue(value)}`),
+    ...(filters.sizes || []).map((value) => `Size: ${formatFilterValue(value)}`),
+    ...(filters.powertrains || []).map((value) => `Powertrain: ${formatFilterValue(value)}`),
+    ...(filters.fuelTypes || []).map((value) => `Fuel: ${formatFilterValue(value)}`),
+  ];
+};
+
 const RecommendationsScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -376,6 +459,7 @@ const RecommendationsScreen = () => {
   const [currentStageKey, setCurrentStageKey] = useState<string | null>('focus');
   const [visibleRecommendationIds, setVisibleRecommendationIds] = useState(RECOMMENDATIONS.map((item) => item.id));
   const [selections, setSelections] = useState<SelectionRecord[]>([]);
+  const [activeAiFilters, setActiveAiFilters] = useState<RecommendationFilterState>(null);
   const [pendingChatPrompt, setPendingChatPrompt] = useState<CriterionPrompt | null>(null);
   const chatPanelRef = useRef<HTMLDivElement>(null);
 
@@ -399,14 +483,16 @@ const RecommendationsScreen = () => {
     const ordering = new Map(RECOMMENDATIONS.map((item, index) => [item.id, index]));
     return [...RECOMMENDATIONS]
       .filter((item) => visibleRecommendationIds.includes(item.id))
+      .filter((item) => matchesAiFilters(item, activeAiFilters))
       .sort((a, b) => (ordering.get(a.id) ?? 0) - (ordering.get(b.id) ?? 0));
-  }, [visibleRecommendationIds]);
+  }, [activeAiFilters, visibleRecommendationIds]);
 
   const personaSummary = useMemo(
     () =>
       `${getProfilePhrase(profile, 'lifeStage')}, ${getProfilePhrase(profile, 'drivingMix')}, and a focus on ${getProfilePhrase(profile, 'financeIntent')}.`,
     [profile],
   );
+  const activeFilterBadges = useMemo(() => buildActiveFilterBadges(activeAiFilters), [activeAiFilters]);
 
   const buildCustomizationPath = (modelSlug: string) => `/specifications?model=${encodeURIComponent(modelSlug)}&demoModel=${encodeURIComponent(modelSlug)}`;
 
@@ -433,10 +519,15 @@ const RecommendationsScreen = () => {
     setCurrentStageKey('focus');
     setVisibleRecommendationIds(RECOMMENDATIONS.map((item) => item.id));
     setSelections([]);
+    setActiveAiFilters(null);
     setPendingChatPrompt({
       id: `reset-${Date.now()}`,
       text: 'Let’s restart from the full recommendation slate.',
     });
+  };
+
+  const handleApplyAiFilters = (filters: RecommendationFilterState) => {
+    setActiveAiFilters(filters);
   };
 
   const handleAskAboutCriterion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) => {
@@ -536,8 +627,10 @@ const RecommendationsScreen = () => {
                 isComparisonMode={isComparisonMode}
                 visibleRecommendations={visibleRecommendations}
                 selections={selections}
+                activeFilters={activeAiFilters}
                 pendingPrompt={pendingChatPrompt}
                 onSendMessage={handleTypedMessage}
+                onApplyFilters={handleApplyAiFilters}
               />
             </div>
           </aside>
@@ -577,6 +670,14 @@ const RecommendationsScreen = () => {
                     </span>
                   ))
                 )}
+                {activeFilterBadges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900"
+                  >
+                    {badge}
+                  </span>
+                ))}
               </div>
             </div>
 

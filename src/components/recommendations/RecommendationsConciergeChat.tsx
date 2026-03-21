@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
+import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } from 'ai';
 import { MessageSquare, SendHorizontal } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
@@ -23,11 +23,23 @@ type RecommendationSummary = {
   name: string;
   trim: string;
   bodyStyle: string;
+  vehicleType: 'suv' | 'sedan' | 'crossover';
+  size: 'compact' | 'mid-size' | 'large';
+  powertrain: 'ice' | 'ev' | 'phev';
+  fuelType: 'petrol' | 'electric' | 'hybrid';
   priceBand: string;
   thesis: string;
   strengths: string[];
   compare: RecommendationComparison;
 };
+
+type RecommendationFilters = {
+  vehicleTypes?: RecommendationSummary['vehicleType'][];
+  sizes?: RecommendationSummary['size'][];
+  powertrains?: RecommendationSummary['powertrain'][];
+  fuelTypes?: RecommendationSummary['fuelType'][];
+  reason?: string;
+} | null;
 
 type SelectionRecord = {
   stageTitle: string;
@@ -55,8 +67,24 @@ interface RecommendationsConciergeChatProps {
   isComparisonMode: boolean;
   visibleRecommendations: RecommendationSummary[];
   selections: SelectionRecord[];
+  activeFilters: RecommendationFilters;
   pendingPrompt: ChatPrompt;
   onSendMessage: (message: string) => void;
+  onApplyFilters: (filters: RecommendationFilters) => void;
+}
+
+interface RecommendationToolPart {
+  type: 'tool-filter_recommendations';
+  toolCallId: string;
+  state: 'input-streaming' | 'input-available' | 'output-available' | 'output-error' | 'output-denied';
+  input?: {
+    clearExisting?: boolean;
+    vehicleTypes?: RecommendationSummary['vehicleType'][];
+    sizes?: RecommendationSummary['size'][];
+    powertrains?: RecommendationSummary['powertrain'][];
+    fuelTypes?: RecommendationSummary['fuelType'][];
+    reason?: string;
+  };
 }
 
 function MarkdownMessage({ children }: { children: string }) {
@@ -88,6 +116,21 @@ function getMessageText(message: { parts: Array<{ type: string; text?: string }>
     .trim();
 }
 
+function formatFilterValue(value: string) {
+  return value.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function buildFilterBadges(filters: RecommendationFilters) {
+  if (!filters) return [];
+
+  return [
+    ...(filters.vehicleTypes || []).map((value) => `Type: ${formatFilterValue(value)}`),
+    ...(filters.sizes || []).map((value) => `Size: ${formatFilterValue(value)}`),
+    ...(filters.powertrains || []).map((value) => `Powertrain: ${formatFilterValue(value)}`),
+    ...(filters.fuelTypes || []).map((value) => `Fuel: ${formatFilterValue(value)}`),
+  ];
+}
+
 function buildBootstrapPrompt(personaSummary: string, currentStage: NarrowingStageContext, isComparisonMode: boolean) {
   if (isComparisonMode) {
     return `${BOOTSTRAP_PROMPT_PREFIX} The buyer profile is ${personaSummary} Open the conversation proactively, explain that three finalists are ready to compare, and invite the shopper to ask about tradeoffs or pick a direction.`;
@@ -103,13 +146,21 @@ export function RecommendationsConciergeChat({
   isComparisonMode,
   visibleRecommendations,
   selections,
+  activeFilters,
   pendingPrompt,
   onSendMessage,
+  onApplyFilters,
 }: RecommendationsConciergeChatProps) {
   const [input, setInput] = useState('');
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bootstrappedRef = useRef(false);
   const lastPromptIdRef = useRef<string | null>(null);
+  const appliedToolCallsRef = useRef(new Set<string>());
+  const activeFiltersRef = useRef<RecommendationFilters>(activeFilters);
+
+  useEffect(() => {
+    activeFiltersRef.current = activeFilters;
+  }, [activeFilters]);
 
   const transport = useMemo(
     () =>
@@ -121,13 +172,15 @@ export function RecommendationsConciergeChat({
           isComparisonMode,
           visibleRecommendations,
           selections,
+          activeFilters,
         },
       }),
-    [currentStage, isComparisonMode, personaSummary, selections, visibleRecommendations],
+    [activeFilters, currentStage, isComparisonMode, personaSummary, selections, visibleRecommendations],
   );
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, sendMessage, addToolOutput, status, error } = useChat({
     transport,
+    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
   const isBusy = status === 'submitted' || status === 'streaming';
@@ -154,6 +207,56 @@ export function RecommendationsConciergeChat({
     lastPromptIdRef.current = pendingPrompt.id;
     void sendMessage({ text: pendingPrompt.text });
   }, [isBusy, pendingPrompt, sendMessage]);
+
+  useEffect(() => {
+    messages.forEach((message) => {
+      message.parts.forEach((part) => {
+        if (part.type !== 'tool-filter_recommendations') return;
+
+        const toolPart = part as unknown as RecommendationToolPart;
+        if (toolPart.state !== 'input-available') return;
+        if (appliedToolCallsRef.current.has(toolPart.toolCallId)) return;
+
+        appliedToolCallsRef.current.add(toolPart.toolCallId);
+
+        const nextFilters: RecommendationFilters = toolPart.input?.clearExisting
+          ? {
+              vehicleTypes: toolPart.input.vehicleTypes,
+              sizes: toolPart.input.sizes,
+              powertrains: toolPart.input.powertrains,
+              fuelTypes: toolPart.input.fuelTypes,
+              reason: toolPart.input.reason,
+            }
+          : {
+              ...(activeFiltersRef.current || {}),
+              vehicleTypes: toolPart.input?.vehicleTypes ?? activeFiltersRef.current?.vehicleTypes,
+              sizes: toolPart.input?.sizes ?? activeFiltersRef.current?.sizes,
+              powertrains: toolPart.input?.powertrains ?? activeFiltersRef.current?.powertrains,
+              fuelTypes: toolPart.input?.fuelTypes ?? activeFiltersRef.current?.fuelTypes,
+              reason: toolPart.input?.reason ?? activeFiltersRef.current?.reason,
+            };
+
+        const hasAnyFilter =
+          Boolean(nextFilters?.vehicleTypes?.length) ||
+          Boolean(nextFilters?.sizes?.length) ||
+          Boolean(nextFilters?.powertrains?.length) ||
+          Boolean(nextFilters?.fuelTypes?.length);
+
+        const resolvedFilters = hasAnyFilter ? nextFilters : null;
+        onApplyFilters(resolvedFilters);
+        activeFiltersRef.current = resolvedFilters;
+
+        addToolOutput({
+          tool: 'filter_recommendations',
+          toolCallId: toolPart.toolCallId,
+          output: {
+            status: 'applied',
+            filters: resolvedFilters,
+          },
+        });
+      });
+    });
+  }, [addToolOutput, messages, onApplyFilters]);
 
   const visibleMessages = messages.filter((message) => {
     if (message.role !== 'user') return true;
@@ -203,6 +306,45 @@ export function RecommendationsConciergeChat({
                 part.type === 'text' ? (
                   <div key={`${message.id}-text-${index}`} className="max-w-none text-sm">
                     <MarkdownMessage>{part.text}</MarkdownMessage>
+                  </div>
+                ) : part.type === 'tool-filter_recommendations' ? (
+                  <div
+                    key={`${message.id}-tool-${index}`}
+                    className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-800">Shortlist updated</p>
+                    {(() => {
+                      const toolPart = part as unknown as RecommendationToolPart;
+                      const badges = buildFilterBadges({
+                        vehicleTypes: toolPart.input?.vehicleTypes,
+                        sizes: toolPart.input?.sizes,
+                        powertrains: toolPart.input?.powertrains,
+                        fuelTypes: toolPart.input?.fuelTypes,
+                        reason: toolPart.input?.reason,
+                      });
+
+                      return (
+                        <>
+                          {toolPart.input?.reason ? (
+                            <p className="mt-2 text-sm leading-6 text-slate-700">{toolPart.input.reason}</p>
+                          ) : null}
+                          {badges.length > 0 ? (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {badges.map((badge) => (
+                                <span
+                                  key={badge}
+                                  className="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-medium text-sky-900"
+                                >
+                                  {badge}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="mt-2 text-sm leading-6 text-slate-700">Showing the broader recommendation slate again.</p>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 ) : null,
               )}

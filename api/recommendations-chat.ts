@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { openai } from '@ai-sdk/openai';
 import { convertToModelMessages, streamText, validateUIMessages, type UIMessage } from 'ai';
+import { z } from 'zod';
 
 interface RecommendationComparison {
   budgetFit: string;
@@ -17,6 +18,10 @@ interface RecommendationSummary {
   name: string;
   trim: string;
   bodyStyle: string;
+  vehicleType: 'suv' | 'sedan' | 'crossover';
+  size: 'compact' | 'mid-size' | 'large';
+  powertrain: 'ice' | 'ev' | 'phev';
+  fuelType: 'petrol' | 'electric' | 'hybrid';
   priceBand: string;
   thesis: string;
   strengths: string[];
@@ -43,6 +48,13 @@ interface RecommendationsChatBody {
   personaSummary?: string;
   currentStage?: NarrowingStageContext | null;
   isComparisonMode?: boolean;
+  activeFilters?: {
+    vehicleTypes?: RecommendationSummary['vehicleType'][];
+    sizes?: RecommendationSummary['size'][];
+    powertrains?: RecommendationSummary['powertrain'][];
+    fuelTypes?: RecommendationSummary['fuelType'][];
+    reason?: string;
+  } | null;
   visibleRecommendations?: RecommendationSummary[];
   selections?: SelectionRecord[];
 }
@@ -53,12 +65,17 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
   const visibleRecommendations = body.visibleRecommendations || [];
   const selections = body.selections || [];
   const currentStage = body.currentStage;
+  const activeFilters = body.activeFilters;
 
   const recommendationList = visibleRecommendations
     .map((item) =>
       [
         `- ${item.name} (${item.trim})`,
         `  Body style: ${item.bodyStyle}`,
+        `  Vehicle type: ${item.vehicleType}`,
+        `  Size: ${item.size}`,
+        `  Powertrain: ${item.powertrain}`,
+        `  Fuel type: ${item.fuelType}`,
         `  Price: ${item.priceBand}`,
         `  Strengths: ${item.strengths.join(', ')}`,
         `  Thesis: ${item.thesis}`,
@@ -87,12 +104,27 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
       ].join('\n')
     : 'The shortlist is already in comparison mode with finalists visible.';
 
+  const activeFilterContext = activeFilters
+    ? [
+        `Current AI filters:`,
+        `- Vehicle types: ${(activeFilters.vehicleTypes || []).join(', ') || 'none'}`,
+        `- Sizes: ${(activeFilters.sizes || []).join(', ') || 'none'}`,
+        `- Powertrains: ${(activeFilters.powertrains || []).join(', ') || 'none'}`,
+        `- Fuel types: ${(activeFilters.fuelTypes || []).join(', ') || 'none'}`,
+        `- Reason: ${activeFilters.reason || 'none'}`,
+      ].join('\n')
+    : 'Current AI filters: none';
+
   return [
     'You are the Vroom recommendation concierge for a premium dealership experience.',
     'Your job is to help the shopper narrow or compare recommended vehicles using only the provided shortlist context.',
     'Keep the conversation warm, concise, and specific to the current recommendations.',
     'If the shopper asks about one evaluation criterion, answer that criterion for the specific model they named and tie it back to their buyer profile.',
     'If the shopper gives a direction like value, EV, executive, or premium, acknowledge that direction and explain the narrowed shortlist clearly.',
+    'If the shopper asks to narrow the shortlist by body type, powertrain, fuel, or size, call the filter_recommendations tool with normalized values.',
+    'Examples: "SUV" maps to vehicleTypes ["suv"], "petrol" maps to fuelTypes ["petrol"] and usually powertrains ["ice"], "electric" maps to fuelTypes ["electric"] and powertrains ["ev"].',
+    'Use clearExisting=true when replacing the current shortlist direction with a new one, and use clearExisting=false only when the shopper is explicitly adding another constraint.',
+    'If the shopper wants to remove filters or start broad again, call filter_recommendations with clearExisting=true and no filter arrays.',
     'When the page is still narrowing, keep your next-step guidance short and focused on one question at a time.',
     'When the page is in comparison mode, help the shopper understand tradeoffs between the finalists and invite them to open the best fit.',
     'Do not invent specs or trims beyond the provided shortlist data.',
@@ -102,6 +134,8 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
     `Comparison mode: ${body.isComparisonMode ? 'Yes' : 'No'}`,
     '',
     stageContext,
+    '',
+    activeFilterContext,
     '',
     'Selection history:',
     selectionHistory,
@@ -123,15 +157,36 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const body = (req.body || {}) as RecommendationsChatBody;
   const messages = body.messages || [];
 
-  try {
-    validateUIMessages({ messages });
+  const tools = {
+    filter_recommendations: {
+      description: 'Filter the shortlist shown on the page by normalized vehicle attributes.',
+      inputSchema: z.object({
+        clearExisting: z.boolean().default(true).describe('Whether to replace existing filters before applying these filters'),
+        vehicleTypes: z.array(z.enum(['suv', 'sedan', 'crossover'])).optional(),
+        sizes: z.array(z.enum(['compact', 'mid-size', 'large'])).optional(),
+        powertrains: z.array(z.enum(['ice', 'ev', 'phev'])).optional(),
+        fuelTypes: z.array(z.enum(['petrol', 'electric', 'hybrid'])).optional(),
+        reason: z.string().describe('A short explanation for why these shortlist filters fit the shopper'),
+      }),
+    },
+  };
 
-    const modelMessages = await convertToModelMessages(messages);
+  try {
+    validateUIMessages({
+      messages,
+      tools,
+    });
+
+    const modelMessages = await convertToModelMessages(messages, {
+      tools,
+    });
 
     const result = streamText({
       model: openai(DEFAULT_MODEL),
       system: buildSystemPrompt(body),
       messages: modelMessages,
+      tools,
+      maxSteps: 4,
       providerOptions: {
         openai: {
           reasoningEffort: 'low',
