@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
-import { CarIllustration } from '@/components/CarIllustration';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
 import { useProfile } from '@/contexts/ProfileContext';
+import { DEMO_MODELS } from '@/data/demoQuotes';
 import type { CustomerProfileDraft } from '@/types/customerProfile';
 
 type ProfileFieldKey = keyof CustomerProfileDraft;
@@ -102,36 +102,26 @@ const FIELD_SECTIONS: Array<
   },
 ];
 
-const STEP_ILLUSTRATIONS = [
+const STEP_SPOTLIGHTS = [
   {
-    brand: 'Volvo',
-    model: 'EC40',
+    slug: 'volvo-ec40',
     note: 'Calm electric crossover for a trust-led first impression.',
-    visual: { paint: 'silver', wheels: 'touring', interior: 'mist', performance: 'touring' },
   },
   {
-    brand: 'Lynk & Co',
-    model: '09',
+    slug: 'geely-monjaro',
     note: 'A larger family-forward silhouette for practical use cases.',
-    visual: { paint: 'graphite', wheels: 'touring', interior: 'charcoal', performance: 'touring' },
   },
   {
-    brand: 'Geely',
-    model: 'Coolray',
+    slug: 'geely-coolray',
     note: 'Sharper and lighter for everyday urban movement.',
-    visual: { paint: 'red', wheels: 'forged', interior: 'onyx', performance: 'performance' },
   },
   {
-    brand: 'Zeekr',
-    model: 'X',
+    slug: 'geely-ex5',
     note: 'Modern premium EV energy when budget and design both matter.',
-    visual: { paint: 'white', wheels: 'forged', interior: 'ivory', performance: 'touring' },
   },
   {
-    brand: 'Lotus',
-    model: 'Eletre',
+    slug: 'volvo-ec40',
     note: 'A more expressive finish for buyers who want stronger presence.',
-    visual: { paint: 'lime', wheels: 'forged', interior: 'ember', performance: 'performance' },
   },
 ] as const;
 
@@ -144,7 +134,8 @@ const ProfileScreen = () => {
   const activeField = FIELD_SECTIONS[activeIndex];
   const activeValue = profile[activeField.key];
   const isLastStep = activeIndex === FIELD_SECTIONS.length - 1;
-  const activeIllustration = STEP_ILLUSTRATIONS[activeIndex];
+  const activeSpotlight = STEP_SPOTLIGHTS[activeIndex];
+  const activeModel = DEMO_MODELS.find((model) => model.slug === activeSpotlight.slug) ?? DEMO_MODELS[0];
   const completedCount = useMemo(
     () => FIELD_SECTIONS.filter((field) => Boolean(profile[field.key])).length,
     [profile],
@@ -329,20 +320,18 @@ const ProfileScreen = () => {
             <div className="rounded-[24px] border border-white/12 bg-white/8 p-4 text-white backdrop-blur">
               <p className="text-[11px] uppercase tracking-[0.28em] text-white/50">Tasco brand spotlight</p>
               <h3 className="mt-3 text-2xl font-semibold leading-tight">
-                {activeIllustration.brand} {activeIllustration.model}
+                {activeModel?.brand} {activeModel?.name}
               </h3>
               <p className="mt-3 text-sm leading-6 text-white/72">
-                {activeIllustration.note}
+                {activeSpotlight.note}
               </p>
             </div>
 
             <div className="relative mx-auto flex w-full max-w-[420px] flex-1 items-center">
-              <CarIllustration
-                paint={activeIllustration.visual.paint}
-                wheels={activeIllustration.visual.wheels}
-                interior={activeIllustration.visual.interior}
-                performance={activeIllustration.visual.performance}
-                className="aspect-[1.12/1] w-full bg-transparent"
+              <img
+                src={activeModel?.heroImage || DEMO_MODELS[0]?.heroImage}
+                alt={activeModel ? `${activeModel.name} official image` : 'Tasco Auto model'}
+                className="aspect-[1.12/1] w-full rounded-[28px] object-cover shadow-[0_30px_70px_rgba(0,0,0,0.18)]"
               />
             </div>
 

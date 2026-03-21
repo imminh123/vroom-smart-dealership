@@ -22,7 +22,7 @@ const getLocalizedText = (text: LocalizedText | undefined, locale: string = "en"
 };
 
 const getVehicleTitle = (quote: QuoteType | null): { brand: string; model: string } => {
-  if (!quote?.pricingSnapshot?.product?.name) return { brand: "AURIX", model: "Offer" };
+  if (!quote?.pricingSnapshot?.product?.name) return { brand: "TASCO", model: "Offer" };
   const name = getLocalizedText(quote.pricingSnapshot.product.name);
   const [brand, ...rest] = name.split(" ");
   return {

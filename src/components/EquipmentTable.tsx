@@ -11,6 +11,7 @@ import { MessageCircle } from "lucide-react";
 import { Quote, LocalizedText, SelectedOption } from "@/types/quote";
 import { cn } from "@/lib/utils";
 import { OptionDiffInfo } from "@/lib/optionDiff";
+import { formatCurrency } from '@/lib/quoteCalculations';
 
 interface EquipmentTableProps {
   quote: Quote | null;
@@ -32,13 +33,6 @@ interface EquipmentTableProps {
 const getLocalizedText = (text: LocalizedText | undefined, locale: string = "en"): string => {
   if (!text) return "";
   return text[locale] || text["en"] || "";
-};
-
-const formatPrice = (price: number, currency: string = "€"): string => {
-  return `${currency}${price.toLocaleString("en-US", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })}`;
 };
 
 const DiffBadge = ({ status }: { status: 'new' | 'changed' | 'removed' }) => {
@@ -66,7 +60,7 @@ export const EquipmentTable = ({
   }
 
   const { product, dealershipExtras } = quote.pricingSnapshot;
-  const currency = quote.settingsSnapshot?.currency?.symbol || "€";
+  const currency = quote.settingsSnapshot?.currency;
 
   const handleRowClick = (
     e: React.MouseEvent,
@@ -138,7 +132,7 @@ export const EquipmentTable = ({
             {diff ? (
               <DiffBadge status={diff.status} />
             ) : (
-              formatPrice(option.priceEur, currency)
+              formatCurrency(option.priceEur, currency)
             )}
             <MessageCircle className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
           </div>
@@ -228,7 +222,7 @@ export const EquipmentTable = ({
                   </TableCell>
                   <TableCell className="text-right font-medium">
                     <div className="flex items-center justify-end gap-2">
-                      {formatPrice(product.selectedOptions[0].priceEur, currency)}
+                      {formatCurrency(product.selectedOptions[0].priceEur, currency)}
                       <MessageCircle className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   </TableCell>
@@ -305,7 +299,7 @@ export const EquipmentTable = ({
                     </TableCell>
                     <TableCell className="text-right font-medium">
                       <div className="flex items-center justify-end gap-2">
-                        {formatPrice(extra.priceLocal, currency)}
+                        {formatCurrency(extra.priceLocal, currency)}
                         <MessageCircle className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                       </div>
                     </TableCell>

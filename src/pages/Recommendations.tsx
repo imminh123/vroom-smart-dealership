@@ -3,15 +3,16 @@ import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
-import { CarIllustration } from '@/components/CarIllustration';
 import { RecommendationChatInterface } from '@/components/RecommendationChatInterface';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { useProfile } from '@/contexts/ProfileContext';
+import { DEMO_MODELS } from '@/data/demoQuotes';
 import type { CustomerProfileDraft } from '@/types/customerProfile';
 
 type Recommendation = {
   id: string;
+  modelSlug: string;
   name: string;
   trim: string;
   bodyStyle: string;
@@ -19,10 +20,6 @@ type Recommendation = {
   thesis: string;
   strengths: string[];
   matchTags: Array<keyof CustomerProfileDraft>;
-  paints: string;
-  wheels: string;
-  interior: string;
-  performance: string;
   compare: {
     budgetFit: string;
     range: string;
@@ -39,7 +36,6 @@ type StageOption = {
   label: string;
   hint: string;
   nextRecommendationIds: string[];
-  nextStageKey?: string;
 };
 
 type NarrowingStage = {
@@ -68,12 +64,12 @@ const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>>
     'mostly-city': 'mostly city driving',
     balanced: 'a balanced driving mix',
     'mostly-highway': 'mostly highway mileage',
-    'weekend-trips': 'weekend getaways',
+    'weekend-trips': 'weekend trips',
     '': 'mixed driving',
   },
   primaryUseNeed: {
     commuting: 'commuting',
-    family: 'family movement',
+    family: 'family transport',
     business: 'business travel',
     adventure: 'adventure-ready travel',
     status: 'presence and design',
@@ -83,7 +79,7 @@ const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>>
     'under-700m': 'an accessible budget',
     '700m-1b': 'a mid-market budget',
     '1b-1_5b': 'room for a premium step-up',
-    '1_5b-plus': 'a best-fit-first budget',
+    '1_5b-plus': 'a flagship-first budget',
     '': 'a clear budget range',
   },
   financeIntent: {
@@ -97,347 +93,117 @@ const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>>
 
 const RECOMMENDATIONS: Recommendation[] = [
   {
-    id: 'nova-city-pulse',
-    name: 'Aurix Nova RS',
-    trim: 'City Pulse',
-    bodyStyle: 'Compact sport sedan',
-    priceBand: '$69k',
-    thesis: 'Keeps the footprint light for tight urban driving while still feeling sharp and modern.',
-    strengths: ['Easy parking footprint', 'Fast charging planner', 'Lower entry point'],
-    matchTags: ['drivingMix', 'budgetRange', 'primaryUseNeed'],
-    paints: 'lime',
-    wheels: 'forged',
-    interior: 'onyx',
-    performance: 'performance',
+    id: 'coolray-urban-value',
+    modelSlug: 'geely-coolray',
+    name: 'Geely Coolray',
+    trim: 'Standard / Premium / Flagship',
+    bodyStyle: 'B-SUV',
+    priceBand: '538m - 628m VND',
+    thesis: 'This is the value-led urban entry point in the current Tasco-backed set, with compact size, punchy turbo performance, and published ADAS coverage.',
+    strengths: ['Lowest official entry price', 'Strong city footprint', 'Turbo + ADAS combo'],
+    matchTags: ['budgetRange', 'drivingMix', 'primaryUseNeed'],
     compare: {
-      budgetFit: 'Strong for entry premium EV buyers',
-      range: '338 mi',
-      charging: 'Fast-route charging planner included',
-      cityDriving: 'Excellent',
-      highwayComfort: 'Focused and firmer',
-      cabinFlexibility: 'Best for 1-3 passengers',
-      ownershipPath: 'Works well with monthly payment targets',
-    },
-  },
-  {
-    id: 'nova-studio',
-    name: 'Aurix Nova RS',
-    trim: 'Studio Edition',
-    bodyStyle: 'Compact sport sedan',
-    priceBand: '$72k',
-    thesis: 'Adds a more design-led cabin and stronger presence without losing city agility.',
-    strengths: ['Digital-first cockpit', 'Expressive styling', 'Executive-leaning finish'],
-    matchTags: ['lifeStage', 'primaryUseNeed', 'financeIntent'],
-    paints: 'silver',
-    wheels: 'touring',
-    interior: 'ivory',
-    performance: 'touring',
-    compare: {
-      budgetFit: 'Premium but still disciplined',
-      range: '332 mi',
-      charging: 'Well suited to mixed home and public charging',
-      cityDriving: 'Very good',
-      highwayComfort: 'Calm enough for weekly intercity trips',
-      cabinFlexibility: 'Compact rear seat',
-      ownershipPath: 'Fits cash or structured loan buyers',
-    },
-  },
-  {
-    id: 'nova-finance-smart',
-    name: 'Aurix Nova RS',
-    trim: 'Finance Smart',
-    bodyStyle: 'Compact sport sedan',
-    priceBand: '$68k',
-    thesis: 'Built for buyers who want the cleanest path into the range without losing excitement.',
-    strengths: ['Best value profile match', 'Low commitment feel', 'Simple ownership path'],
-    matchTags: ['budgetRange', 'financeIntent', 'lifeStage'],
-    paints: 'black',
-    wheels: 'touring',
-    interior: 'charcoal',
-    performance: 'touring',
-    compare: {
-      budgetFit: 'Best',
-      range: '330 mi',
-      charging: 'Low-friction daily charging setup',
+      budgetFit: 'Best under 700m VND',
+      range: '1.5L turbo ICE',
+      charging: 'No charging required',
       cityDriving: 'Excellent',
       highwayComfort: 'Good',
-      cabinFlexibility: 'Compact but usable',
-      ownershipPath: 'Monthly-payment friendly',
+      cabinFlexibility: 'Best for 1-4 passengers',
+      ownershipPath: 'Easy starting point for loan or monthly-payment buyers',
     },
   },
   {
-    id: 'eclipse-urban-luxe',
-    name: 'Aurix Eclipse GT',
-    trim: 'Urban Luxe',
-    bodyStyle: 'Fastback GT',
-    priceBand: '$79k',
-    thesis: 'Balances premium presence with a quiet, high-quality cabin for weekday business and evening city use.',
-    strengths: ['Stronger presence', 'Quiet cabin', 'High perceived finish'],
+    id: 'ex5-smart-ev',
+    modelSlug: 'geely-ex5',
+    name: 'Geely EX5',
+    trim: 'Pro / Max',
+    bodyStyle: 'Electric crossover',
+    priceBand: '839m - 889m VND',
+    thesis: 'The EX5 is the most balanced EV family choice in the set, pairing a 60.22 kWh battery with 495 km NEDC range and a feature-rich cabin.',
+    strengths: ['EV sweet spot', '495 km published range', 'Family-friendly tech'],
+    matchTags: ['budgetRange', 'drivingMix', 'primaryUseNeed'],
+    compare: {
+      budgetFit: 'Strong in the 700m-1b band',
+      range: '495 km NEDC',
+      charging: 'DC 30-80% in about 20 minutes',
+      cityDriving: 'Excellent',
+      highwayComfort: 'Very good',
+      cabinFlexibility: 'Strong for small families',
+      ownershipPath: 'Works well for buyers comparing EV ownership paths',
+    },
+  },
+  {
+    id: 'monjaro-executive-suv',
+    modelSlug: 'geely-monjaro',
+    name: 'Geely Monjaro',
+    trim: 'Premium / Flagship',
+    bodyStyle: 'D-SUV',
+    priceBand: '1.149b - 1.199b VND',
+    thesis: 'Monjaro moves the shortlist into a larger executive SUV format, with AWD hardware, a spacious cabin, and stronger long-distance comfort.',
+    strengths: ['Executive-size cabin', 'AWD + 8AT', 'Best highway comfort'],
     matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
-    paints: 'graphite',
-    wheels: 'touring',
-    interior: 'saddle',
-    performance: 'touring',
     compare: {
-      budgetFit: 'Comfortable premium step-up',
-      range: '410 mi',
-      charging: 'Long-range confidence with fewer charging stops',
-      cityDriving: 'Good for its class',
+      budgetFit: 'Strong in the 1b-1.5b band',
+      range: '2.0TD ICE',
+      charging: 'No charging required',
+      cityDriving: 'Good for size',
       highwayComfort: 'Excellent',
-      cabinFlexibility: 'Strong front-row comfort',
-      ownershipPath: 'Ideal for cash or low-stress financing',
+      cabinFlexibility: 'Best SUV space in the set',
+      ownershipPath: 'Strong for cash or bank-loan buyers',
     },
   },
   {
-    id: 'eclipse-executive',
-    name: 'Aurix Eclipse GT',
-    trim: 'Executive Quiet',
-    bodyStyle: 'Fastback GT',
-    priceBand: '$83k',
-    thesis: 'Feels tailored to buyers who want a polished arrival, a calm cabin, and confident highway mileage.',
-    strengths: ['Executive tone', 'Long-range composure', 'Luxury ambience'],
-    matchTags: ['lifeStage', 'drivingMix', 'primaryUseNeed'],
-    paints: 'white',
-    wheels: 'forged',
-    interior: 'ivory',
-    performance: 'touring',
+    id: 'ec40-premium-ev',
+    modelSlug: 'volvo-ec40',
+    name: 'Volvo EC40',
+    trim: 'Twin Motor AWD',
+    bodyStyle: 'Electric crossover coupe',
+    priceBand: 'From 1.779b VND',
+    thesis: 'EC40 is the premium EV flagship here, with the strongest acceleration, official Volvo Vietnam backing, and a more brand-led arrival experience.',
+    strengths: ['Premium EV flagship', '408 hp performance', 'Volvo brand presence'],
+    matchTags: ['lifeStage', 'primaryUseNeed', 'financeIntent'],
     compare: {
-      budgetFit: 'Premium',
-      range: '405 mi',
-      charging: 'Excellent for fewer weekly charges',
+      budgetFit: 'Best for 1.5b+ buyers',
+      range: '510 km',
+      charging: 'DC 10-80% in about 28 minutes',
       cityDriving: 'Very good',
       highwayComfort: 'Excellent',
-      cabinFlexibility: 'Generous for couples and clients',
-      ownershipPath: 'Best for confident cash or bank-loan buyers',
-    },
-  },
-  {
-    id: 'eclipse-performance',
-    name: 'Aurix Eclipse GT',
-    trim: 'Performance Line',
-    bodyStyle: 'Fastback GT',
-    priceBand: '$86k',
-    thesis: 'Leans harder into performance and visual impact for users who want emotion in every drive.',
-    strengths: ['Fastest feel', 'Most expressive stance', 'Driver-focused setup'],
-    matchTags: ['primaryUseNeed', 'lifeStage', 'drivingMix'],
-    paints: 'red',
-    wheels: 'forged',
-    interior: 'charcoal',
-    performance: 'performance',
-    compare: {
-      budgetFit: 'Higher commitment',
-      range: '396 mi',
-      charging: 'Strong road-trip pace with fast stops',
-      cityDriving: 'Sharper than relaxed',
-      highwayComfort: 'Very good',
-      cabinFlexibility: 'Focused on front-seat experience',
-      ownershipPath: 'Best when emotion outweighs payment sensitivity',
-    },
-  },
-  {
-    id: 'atlas-family',
-    name: 'Aurix Atlas Touring',
-    trim: 'Family Touring',
-    bodyStyle: 'Luxury electric wagon',
-    priceBand: '$82k',
-    thesis: 'A natural match for family-first buyers who need space, comfort, and less compromise over time.',
-    strengths: ['Most cargo room', 'Second-row comfort', 'Road-trip ease'],
-    matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
-    paints: 'forest',
-    wheels: 'all-road',
-    interior: 'cloud',
-    performance: 'touring',
-    compare: {
-      budgetFit: 'Strong if utility matters',
-      range: '392 mi',
-      charging: 'Excellent long-trip confidence',
-      cityDriving: 'Larger footprint but composed',
-      highwayComfort: 'Excellent',
-      cabinFlexibility: 'Best',
-      ownershipPath: 'Well suited to family loan planning',
-    },
-  },
-  {
-    id: 'atlas-weekender',
-    name: 'Aurix Atlas Touring',
-    trim: 'Weekender Pack',
-    bodyStyle: 'Luxury electric wagon',
-    priceBand: '$84k',
-    thesis: 'Moves easily between school runs and weekend escapes, with the kind of flexibility adventure buyers keep asking for.',
-    strengths: ['Adventure-ready utility', 'Flexible cargo', 'Long-distance comfort'],
-    matchTags: ['drivingMix', 'primaryUseNeed', 'financeIntent'],
-    paints: 'sapphire',
-    wheels: 'all-road',
-    interior: 'cognac',
-    performance: 'touring',
-    compare: {
-      budgetFit: 'Premium but rational',
-      range: '388 mi',
-      charging: 'Road-trip friendly with less charging anxiety',
-      cityDriving: 'Good',
-      highwayComfort: 'Excellent',
-      cabinFlexibility: 'Excellent',
-      ownershipPath: 'Balanced for cash or compare-options buyers',
-    },
-  },
-  {
-    id: 'atlas-chairmans',
-    name: 'Aurix Atlas Touring',
-    trim: 'Chairman Suite',
-    bodyStyle: 'Luxury electric wagon',
-    priceBand: '$87k',
-    thesis: 'Pushes the Atlas toward executive comfort with a calmer, more elevated rear-cabin experience.',
-    strengths: ['Premium rear comfort', 'Quietest atmosphere', 'Confidence for business use'],
-    matchTags: ['lifeStage', 'primaryUseNeed', 'financeIntent'],
-    paints: 'silver',
-    wheels: 'touring',
-    interior: 'cognac',
-    performance: 'touring',
-    compare: {
-      budgetFit: 'High premium',
-      range: '390 mi',
-      charging: 'Low-friction ownership rhythm',
-      cityDriving: 'Good',
-      highwayComfort: 'Best-in-group',
-      cabinFlexibility: 'Very strong',
-      ownershipPath: 'Best for cash or structured bank-loan buyers',
+      cabinFlexibility: 'Strong for premium five-seat use',
+      ownershipPath: 'Best for confident premium buyers',
     },
   },
 ];
 
 const NARROWING_STAGES: NarrowingStage[] = [
   {
-    key: 'space',
-    title: 'Space and footprint',
-    prompt: 'To narrow the shortlist, should I keep the recommendations compact, balanced, or family-sized?',
-    helper: 'I will keep asking clarifying questions until only three strong matches remain.',
+    key: 'focus',
+    title: 'Shortlist focus',
+    prompt: 'To narrow the shortlist, should I bias toward value and city use, EV-first efficiency, executive SUV comfort, or flagship premium presence?',
+    helper: 'I will keep the original comparison layout and narrow this to the three strongest fits.',
     options: [
       {
-        id: 'compact',
-        label: 'Keep it compact',
-        hint: 'Prioritize city ease and a lighter footprint.',
-        nextRecommendationIds: ['nova-city-pulse', 'nova-studio', 'nova-finance-smart', 'eclipse-performance'],
-        nextStageKey: 'compact-priority',
+        id: 'value-city',
+        label: 'Value and city use',
+        hint: 'Keep the lower-cost and urban-friendly mix.',
+        nextRecommendationIds: ['coolray-urban-value', 'ex5-smart-ev', 'monjaro-executive-suv'],
       },
       {
-        id: 'balanced',
-        label: 'Balanced everyday size',
-        hint: 'Mix comfort, presence, and manageable dimensions.',
-        nextRecommendationIds: ['nova-studio', 'eclipse-urban-luxe', 'eclipse-executive', 'eclipse-performance'],
-        nextStageKey: 'balanced-priority',
+        id: 'ev-first',
+        label: 'EV-first efficiency',
+        hint: 'Bias toward electric ownership and charging convenience.',
+        nextRecommendationIds: ['ex5-smart-ev', 'ec40-premium-ev', 'coolray-urban-value'],
       },
       {
-        id: 'family',
-        label: 'Need family-sized room',
-        hint: 'Leave space for people, gear, and long weekends.',
-        nextRecommendationIds: ['atlas-family', 'atlas-weekender', 'atlas-chairmans', 'eclipse-executive', 'eclipse-urban-luxe'],
-        nextStageKey: 'family-priority',
-      },
-    ],
-  },
-  {
-    key: 'compact-priority',
-    title: 'Compact priorities',
-    prompt: 'Within the smaller set, should I bias toward easiest ownership, stronger design presence, or a sharper driving feel?',
-    helper: 'This follow-up should get us to the final three.',
-    options: [
-      {
-        id: 'compact-value',
-        label: 'Easiest ownership path',
-        hint: 'Keep the shortlist safer on budget and commitment.',
-        nextRecommendationIds: ['nova-finance-smart', 'nova-studio', 'nova-city-pulse'],
+        id: 'executive-suv',
+        label: 'Executive SUV comfort',
+        hint: 'Keep the stronger long-distance and rear-cabin options.',
+        nextRecommendationIds: ['monjaro-executive-suv', 'ec40-premium-ev', 'ex5-smart-ev'],
       },
       {
-        id: 'compact-design',
-        label: 'More design presence',
-        hint: 'Keep the options that feel most polished and expressive.',
-        nextRecommendationIds: ['nova-studio', 'eclipse-performance', 'nova-city-pulse'],
-      },
-      {
-        id: 'compact-performance',
-        label: 'Sharper to drive',
-        hint: 'Bias toward pace and a more emotional character.',
-        nextRecommendationIds: ['nova-city-pulse', 'eclipse-performance', 'nova-studio'],
-      },
-    ],
-  },
-  {
-    key: 'balanced-priority',
-    title: 'Balanced priorities',
-    prompt: 'For the balanced set, should I lean toward calm comfort, premium presence, or the most athletic feel?',
-    helper: 'I am using this to separate similarly sized options by ownership mood.',
-    options: [
-      {
-        id: 'balanced-comfort',
-        label: 'Calm comfort',
-        hint: 'Keep the most composed and lower-stress options.',
-        nextRecommendationIds: ['eclipse-urban-luxe', 'eclipse-executive', 'nova-studio'],
-      },
-      {
-        id: 'balanced-presence',
-        label: 'Premium presence',
-        hint: 'Keep the options that feel strongest on arrival.',
-        nextRecommendationIds: ['eclipse-executive', 'eclipse-urban-luxe', 'nova-studio'],
-      },
-      {
-        id: 'balanced-performance',
-        label: 'Athletic feel',
-        hint: 'Bias toward the most driver-led shortlist.',
-        nextRecommendationIds: ['eclipse-performance', 'nova-studio', 'eclipse-urban-luxe'],
-      },
-    ],
-  },
-  {
-    key: 'family-priority',
-    title: 'Family priorities',
-    prompt: 'For the larger options, should I first bias toward maximum space, a polished executive feel, or everyday utility?',
-    helper: 'Some family-focused paths need one extra clarification before the final comparison.',
-    options: [
-      {
-        id: 'family-space',
-        label: 'Maximum space',
-        hint: 'Keep the roomiest three immediately.',
-        nextRecommendationIds: ['atlas-family', 'atlas-weekender', 'atlas-chairmans'],
-      },
-      {
-        id: 'family-executive',
-        label: 'Polished executive feel',
-        hint: 'Keep the higher-comfort, more premium-leaning options.',
-        nextRecommendationIds: ['atlas-chairmans', 'eclipse-executive', 'atlas-weekender', 'eclipse-urban-luxe'],
-        nextStageKey: 'family-final',
-      },
-      {
-        id: 'family-utility',
-        label: 'Everyday utility',
-        hint: 'Keep the most practical everyday family fits.',
-        nextRecommendationIds: ['atlas-family', 'atlas-weekender', 'eclipse-executive', 'eclipse-urban-luxe'],
-        nextStageKey: 'family-final',
-      },
-    ],
-  },
-  {
-    key: 'family-final',
-    title: 'Family final cut',
-    prompt: 'One more clarification: should the final three lean toward cargo flexibility, premium comfort, or the best all-round balance?',
-    helper: 'This last question gets the family shortlist down to exactly three.',
-    options: [
-      {
-        id: 'family-cargo',
-        label: 'Cargo flexibility',
-        hint: 'Prioritize the most versatile pack-and-go options.',
-        nextRecommendationIds: ['atlas-family', 'atlas-weekender', 'eclipse-executive'],
-      },
-      {
-        id: 'family-premium',
-        label: 'Premium comfort',
-        hint: 'Keep the most elevated and executive-feeling options.',
-        nextRecommendationIds: ['atlas-chairmans', 'eclipse-executive', 'atlas-weekender'],
-      },
-      {
-        id: 'family-balance',
-        label: 'Best all-round balance',
-        hint: 'Keep the most broadly suitable three for mixed family use.',
-        nextRecommendationIds: ['atlas-family', 'atlas-weekender', 'eclipse-urban-luxe'],
+        id: 'premium-flagship',
+        label: 'Premium flagship presence',
+        hint: 'Keep the most elevated and premium-feeling finalists.',
+        nextRecommendationIds: ['ec40-premium-ev', 'monjaro-executive-suv', 'ex5-smart-ev'],
       },
     ],
   },
@@ -445,19 +211,13 @@ const NARROWING_STAGES: NarrowingStage[] = [
 
 const COMPARISON_ROWS: Array<{ key: keyof Recommendation['compare']; label: string }> = [
   { key: 'budgetFit', label: 'Budget fit' },
-  { key: 'range', label: 'Range' },
+  { key: 'range', label: 'Range / powertrain' },
   { key: 'charging', label: 'Charging routine' },
   { key: 'cityDriving', label: 'City driving' },
   { key: 'highwayComfort', label: 'Highway comfort' },
   { key: 'cabinFlexibility', label: 'Cabin flexibility' },
   { key: 'ownershipPath', label: 'Ownership path' },
 ];
-
-const MODEL_SLUG_BY_NAME: Record<string, string> = {
-  'Aurix Nova RS': 'nova-rs',
-  'Aurix Eclipse GT': 'eclipse-gt',
-  'Aurix Atlas Touring': 'atlas-touring',
-};
 
 const getProfilePhrase = <K extends keyof CustomerProfileDraft>(profile: CustomerProfileDraft, key: K) =>
   PROFILE_LABELS[key][profile[key] || ''] ?? '';
@@ -468,7 +228,7 @@ const buildRecommendationSummary = (
   selections: SelectionRecord[],
 ) => {
   const stagePhrase = selections.length > 0 ? selections[selections.length - 1].label.toLowerCase() : 'broad-fit exploration';
-  const base = `${recommendation.trim} is a strong match for ${getProfilePhrase(profile, 'lifeStage')} buyers focused on ${getProfilePhrase(profile, 'primaryUseNeed')}.`;
+  const base = `${recommendation.name} is a strong match for ${getProfilePhrase(profile, 'lifeStage')} buyers focused on ${getProfilePhrase(profile, 'primaryUseNeed')}.`;
   const motion = `It stays aligned with ${getProfilePhrase(profile, 'drivingMix')} and now leans into ${stagePhrase}.`;
   return `${base} ${motion}`;
 };
@@ -482,28 +242,11 @@ const matchStageOptionFromMessage = (message: string, stage: NarrowingStage | nu
   if (!stage) return null;
 
   const normalized = message.toLowerCase();
-  const keywordMap: Record<string, string[]> = {
-    compact: ['compact', 'small', 'city', 'easy parking'],
-    balanced: ['balanced', 'middle', 'everyday', 'manageable'],
-    family: ['family', 'space', 'room', 'bigger', 'cargo'],
-    value: ['value', 'budget', 'affordable', 'ownership', 'cheap'],
-    design: ['design', 'stylish', 'presence', 'look', 'premium'],
-    performance: ['performance', 'sport', 'sharp', 'fast', 'athletic', 'drive'],
-    comfort: ['comfort', 'calm', 'quiet', 'relaxed'],
-    utility: ['utility', 'practical', 'versatile', 'everyday'],
-    premium: ['premium', 'luxury', 'executive', 'elevated'],
-    cargo: ['cargo', 'storage', 'pack', 'flexibility'],
-    balance: ['balance', 'all-round', 'all round', 'mixed'],
-  };
 
   return (
     stage.options.find((option) => {
       const optionText = `${option.label} ${option.hint}`.toLowerCase();
-      const optionKeywords = Object.entries(keywordMap)
-        .filter(([key]) => optionText.includes(key))
-        .flatMap(([, words]) => words);
-
-      return optionKeywords.some((word) => normalized.includes(word)) || optionText.split(' ').some((word) => normalized.includes(word));
+      return optionText.split(' ').some((word) => normalized.includes(word));
     }) ?? null
   );
 };
@@ -512,7 +255,7 @@ const RecommendationsScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { profile, isHydrated, isComplete, resetProfile } = useProfile();
-  const [currentStageKey, setCurrentStageKey] = useState<string | null>('space');
+  const [currentStageKey, setCurrentStageKey] = useState<string | null>('focus');
   const [visibleRecommendationIds, setVisibleRecommendationIds] = useState(RECOMMENDATIONS.map((item) => item.id));
   const [selections, setSelections] = useState<SelectionRecord[]>([]);
   const [lastSelectedLabel, setLastSelectedLabel] = useState('');
@@ -556,26 +299,15 @@ const RecommendationsScreen = () => {
     [profile],
   );
 
-  const buildCustomizationPath = (recommendation: Recommendation) => {
-    const modelSlug = MODEL_SLUG_BY_NAME[recommendation.name];
-    const params = new URLSearchParams(location.search);
-
-    if (modelSlug) {
-      params.set('model', modelSlug);
-    }
-
-    const query = params.toString();
-    return `/specifications${query ? `?${query}` : ''}`;
-  };
+  const buildCustomizationPath = (_recommendation: Recommendation) => '/specifications';
 
   const handleCustomizeRecommendation = (recommendation: Recommendation) => {
-    const modelSlug = MODEL_SLUG_BY_NAME[recommendation.name];
-
+    window.sessionStorage.setItem('selected-model-slug', recommendation.modelSlug);
     trackEvent('recommendation_customize_selected', {
       recommendationId: recommendation.id,
       recommendationName: recommendation.name,
       recommendationTrim: recommendation.trim,
-      modelSlug,
+      modelSlug: recommendation.modelSlug,
     });
 
     navigate(buildCustomizationPath(recommendation));
@@ -587,7 +319,7 @@ const RecommendationsScreen = () => {
     setFreeformPrompt('');
     setSelections((current) => [...current, { stageTitle: currentStage?.title ?? 'Clarification', label: option.label }]);
     setVisibleRecommendationIds(option.nextRecommendationIds);
-    setCurrentStageKey(option.nextRecommendationIds.length === 3 ? null : option.nextStageKey ?? null);
+    setCurrentStageKey(null);
   };
 
   const handleTypedMessage = (message: string) => {
@@ -600,11 +332,11 @@ const RecommendationsScreen = () => {
       return;
     }
 
-    setFreeformPrompt('I can use that. To narrow the shortlist reliably, pick the closest option below or rephrase with words like comfort, performance, value, family, or premium.');
+    setFreeformPrompt('I can use that. To narrow the shortlist reliably, pick the closest option below or rephrase with words like value, EV, executive, or premium.');
   };
 
   const handleReset = () => {
-    setCurrentStageKey('space');
+    setCurrentStageKey('focus');
     setVisibleRecommendationIds(RECOMMENDATIONS.map((item) => item.id));
     setSelections([]);
     setLastSelectedLabel('');
@@ -613,7 +345,7 @@ const RecommendationsScreen = () => {
   };
 
   const aiMessage = useMemo(() => {
-    const intro = `I started with **nine recommendations** shaped by the profile: ${personaSummary}`;
+    const intro = `I started with **four real recommendations** shaped by the profile: ${personaSummary}`;
 
     if (isComparisonMode) {
       return `${intro}\n\nWe are down to **three finalists**. The right side has switched into a column comparison so the buyer can compare tradeoffs at a glance.`;
@@ -637,6 +369,9 @@ const RecommendationsScreen = () => {
         : [],
     [currentStage],
   );
+
+  const getHeroImage = (modelSlug: string) =>
+    DEMO_MODELS.find((model) => model.slug === modelSlug)?.heroImage ?? DEMO_MODELS[0]?.heroImage;
 
   if (!isHydrated || !isComplete) {
     return (
@@ -786,12 +521,10 @@ const RecommendationsScreen = () => {
                       </div>
 
                       <div className="px-4 pt-4">
-                        <CarIllustration
-                          paint={recommendation.paints}
-                          wheels={recommendation.wheels}
-                          interior={recommendation.interior}
-                          performance={recommendation.performance}
-                          className="aspect-[1.35/1] w-full rounded-[24px]"
+                        <img
+                          src={getHeroImage(recommendation.modelSlug)}
+                          alt={`${recommendation.name} official image`}
+                          className="aspect-[1.35/1] w-full rounded-[24px] object-cover"
                         />
                       </div>
 
@@ -841,12 +574,10 @@ const RecommendationsScreen = () => {
                           <h3 className="text-xl font-semibold tracking-tight text-brandSecondary">{recommendation.name}</h3>
                           <p className="mt-1 text-sm text-brandSecondary/58">{recommendation.trim}</p>
                           <div className="mt-4">
-                            <CarIllustration
-                              paint={recommendation.paints}
-                              wheels={recommendation.wheels}
-                              interior={recommendation.interior}
-                              performance={recommendation.performance}
-                              className="aspect-[1.3/1] w-full rounded-[24px]"
+                            <img
+                              src={getHeroImage(recommendation.modelSlug)}
+                              alt={`${recommendation.name} official image`}
+                              className="aspect-[1.3/1] w-full rounded-[24px] object-cover"
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>
@@ -920,12 +651,10 @@ const RecommendationsScreen = () => {
                             </span>
                           </div>
                           <div className="mt-4">
-                            <CarIllustration
-                              paint={recommendation.paints}
-                              wheels={recommendation.wheels}
-                              interior={recommendation.interior}
-                              performance={recommendation.performance}
-                              className="aspect-[1.3/1] w-full rounded-[24px]"
+                            <img
+                              src={getHeroImage(recommendation.modelSlug)}
+                              alt={`${recommendation.name} official image`}
+                              className="aspect-[1.3/1] w-full rounded-[24px] object-cover"
                             />
                           </div>
                           <p className="mt-4 text-sm leading-6 text-brandSecondary/70">{summary}</p>

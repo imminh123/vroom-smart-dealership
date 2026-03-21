@@ -1,7 +1,7 @@
 import { Quote } from '@/types/quote';
 
 function getProductName(quote: Quote | null): string {
-  return quote?.pricingSnapshot?.product?.name?.en || 'your Aurix';
+  return quote?.pricingSnapshot?.product?.name?.en || 'your selected Tasco Auto model';
 }
 
 export function getAdvisorReply(message: string, quote: Quote | null): string {
