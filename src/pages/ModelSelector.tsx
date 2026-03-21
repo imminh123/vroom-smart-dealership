@@ -149,6 +149,10 @@ const ProfileScreen = () => {
     () => FIELD_SECTIONS.filter((field) => Boolean(profile[field.key])).length,
     [profile],
   );
+  const progressPercent = useMemo(
+    () => (completedCount / FIELD_SECTIONS.length) * 100,
+    [completedCount],
+  );
 
   const handleSelect = (field: ProfileFieldKey, value: CustomerProfileDraft[ProfileFieldKey]) => {
     const nextProfile = {
@@ -183,10 +187,9 @@ const ProfileScreen = () => {
   };
 
   const handleChoiceSelect = (value: CustomerProfileDraft[ProfileFieldKey]) => {
-    const nextProfile = handleSelect(activeField.key, value);
+    handleSelect(activeField.key, value);
 
     if (isLastStep) {
-      handleContinue(nextProfile);
       return;
     }
 
@@ -242,7 +245,7 @@ const ProfileScreen = () => {
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-brandSecondary/10">
                   <div
                     className="h-full rounded-full bg-brandSecondary transition-all duration-300"
-                    style={{ width: `${((activeIndex + 1) / FIELD_SECTIONS.length) * 100}%` }}
+                    style={{ width: `${progressPercent}%` }}
                   />
                 </div>
                 <span className="text-xs uppercase tracking-[0.24em] text-brandSecondary/45">
@@ -311,7 +314,7 @@ const ProfileScreen = () => {
                   disabled={!isHydrated}
                   className="h-11 rounded-full bg-brandSecondary px-6 text-sm font-medium text-white hover:bg-brandSecondary/90"
                 >
-                  {isLastStep ? 'Continue to model selection' : 'Next question'}
+                  {isLastStep ? 'Get recommendations' : 'Next question'}
                 </Button>
               </div>
             </section>
