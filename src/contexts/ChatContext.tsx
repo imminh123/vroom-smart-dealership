@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useRef, useCallback, ReactNode } from "react";
 import { useQuoteContext } from "./QuoteContext";
 import { trackEvent } from "@/lib/analytics";
-import { getAdvisorReply } from "@/lib/advisor";
+import { requestAdvisorReply } from "@/lib/chatApi";
 
 interface ChatContextType {
   userMessage: string | null;
@@ -85,8 +85,13 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
     }
 
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
-      const reply = getAdvisorReply(message, quote);
+      const reply = await requestAdvisorReply({
+        message,
+        quote,
+        hasSharedLocation,
+        selectedLocation,
+        customLocation,
+      });
       setAiMessage(reply);
       if (chatSessionIdRef.current) {
         trackEvent('chat_ai_response', {
