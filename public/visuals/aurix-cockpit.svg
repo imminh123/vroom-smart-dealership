@@ -1,0 +1,50 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Aurix cockpit illustration">
+  <defs>
+    <linearGradient id="bg" x1="205" y1="85" x2="1386" y2="819" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171d26"/>
+      <stop offset="0.48" stop-color="#11151d"/>
+      <stop offset="1" stop-color="#1f2833"/>
+    </linearGradient>
+    <radialGradient id="amber" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(330 250) rotate(34) scale(250 250)">
+      <stop stop-color="#ffcf86" stop-opacity="0.54"/>
+      <stop offset="1" stop-color="#ffcf86" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="432" y1="208" x2="1152" y2="522" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef7ff" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#8cc4ff" stop-opacity="0.42"/>
+    </linearGradient>
+    <linearGradient id="seat" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#24303c"/>
+      <stop offset="1" stop-color="#111720"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="332" cy="248" rx="170" ry="170" fill="url(#amber)"/>
+  <ellipse cx="1216" cy="264" rx="120" ry="120" fill="#7ea7ff" opacity="0.12" filter="url(#soft)"/>
+  <path d="M282 628c54-180 170-280 338-280h358c171 0 286 105 346 292l26 80H258l24-92z" fill="#0b1016"/>
+  <path d="M346 606c48-130 141-202 278-202h308c139 0 232 72 278 218l20 56H326l20-72z" fill="#171d26"/>
+  <path d="M390 586c39-100 116-156 230-156h264c115 0 192 56 230 168l14 42H376l14-54z" fill="#1f2833"/>
+  <path d="M433 556c30-78 90-120 180-120h194c91 0 151 42 181 126l10 30H421l12-36z" fill="url(#screen)"/>
+  <rect x="470" y="472" width="262" height="78" rx="26" fill="#0d1219" opacity="0.42"/>
+  <rect x="796" y="472" width="220" height="78" rx="26" fill="#0d1219" opacity="0.38"/>
+  <path d="M530 560h544" stroke="#ffffff" stroke-opacity="0.14" stroke-width="4" stroke-linecap="round"/>
+  <path d="M556 520h482" stroke="#ffffff" stroke-opacity="0.16" stroke-width="8" stroke-linecap="round"/>
+  <path d="M658 438c0-20 18-36 40-36h136c22 0 40 16 40 36" stroke="#ffffff" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round"/>
+  <path d="M525 418h94c26 0 47 11 59 30l18 27" stroke="#ffffff" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M1026 418h-94c-26 0-47 11-59 30l-18 27" stroke="#ffffff" stroke-opacity="0.2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M330 686c86-26 198-42 338-42h236c145 0 259 16 342 48" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4" stroke-linecap="round"/>
+  <path d="M370 716c80-20 186-30 318-30h206c136 0 242 10 318 30" stroke="#6b7583" stroke-opacity="0.24" stroke-width="22" stroke-linecap="round"/>
+  <path d="M370 716c80-20 186-30 318-30h206c136 0 242 10 318 30" stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" stroke-linecap="round"/>
+  <path d="M568 644c26-16 54-24 82-24h298c28 0 56 8 82 24" stroke="#ffffff" stroke-opacity="0.2" stroke-width="5" stroke-linecap="round"/>
+  <path d="M616 642h368" stroke="#f4c869" stroke-opacity="0.24" stroke-width="3" stroke-linecap="round"/>
+  <path d="M612 656h376" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round"/>
+  <path d="M506 683c18-24 39-39 64-47 25-8 53-12 85-12h290c33 0 62 4 88 12 26 8 47 23 63 47" stroke="#2b3541" stroke-width="36" stroke-linecap="round"/>
+  <path d="M506 683c18-24 39-39 64-47 25-8 53-12 85-12h290c33 0 62 4 88 12 26 8 47 23 63 47" stroke="#ffffff" stroke-opacity="0.06" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="478" cy="642" r="64" fill="url(#seat)"/>
+  <circle cx="1124" cy="642" r="64" fill="url(#seat)"/>
+  <path d="M478 608c18 10 30 31 30 56 0 20-6 37-17 49" stroke="#ffffff" stroke-opacity="0.14" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1124 608c18 10 30 31 30 56 0 20-6 37-17 49" stroke="#ffffff" stroke-opacity="0.14" stroke-width="5" stroke-linecap="round"/>
+</svg>
