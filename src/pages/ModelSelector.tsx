@@ -151,11 +151,18 @@ const ProfileScreen = () => {
   );
 
   const handleSelect = (field: ProfileFieldKey, value: CustomerProfileDraft[ProfileFieldKey]) => {
+    const nextProfile = {
+      ...profile,
+      [field]: value,
+    };
+
     setField(field, value);
     trackEvent('profile_field_selected', {
       field,
       value,
     });
+
+    return nextProfile;
   };
 
   const goNext = () => {
@@ -176,14 +183,21 @@ const ProfileScreen = () => {
   };
 
   const handleChoiceSelect = (value: CustomerProfileDraft[ProfileFieldKey]) => {
-    handleSelect(activeField.key, value);
+    const nextProfile = handleSelect(activeField.key, value);
+
+    if (isLastStep) {
+      handleContinue(nextProfile);
+      return;
+    }
+
+    setActiveIndex((current) => Math.min(current + 1, FIELD_SECTIONS.length - 1));
   };
 
-  const handleContinue = () => {
+  const handleContinue = (submittedProfile: CustomerProfileDraft = profile) => {
     if (!isHydrated) return;
 
     trackEvent('profile_submitted', {
-      ...profile,
+      ...submittedProfile,
     });
 
     navigate(`/recommendations${location.search}`);
