@@ -9,7 +9,7 @@ export const getEquipmentMessage = (sku: string | null, itemName: string): strin
     return CAR_STANDARD_MESSAGES_BY_NAME[normalized];
   }
   if (normalized === 'none' || normalized === 'standard') {
-    return 'This is the standard Aurix configuration for this section.';
+    return 'This is the standard published configuration for this section.';
   }
-  return `${itemName} is part of your current Aurix build.`;
+  return `${itemName} is part of the current Tasco Auto build.`;
 };

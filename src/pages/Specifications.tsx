@@ -7,6 +7,7 @@ import { TextEditsFab } from "@/components/TextEditsFab";
 import { useQuoteContext } from "@/contexts/QuoteContext";
 import { useChatContext } from "@/contexts/ChatContext";
 import { useConfiguration } from "@/contexts/ConfigurationContext";
+import { DEMO_MODELS } from '@/data/demoQuotes';
 import { LocalizedText } from "@/types/quote";
 import { getEquipmentMessage } from "@/data/equipmentMessages";
 import { trackEvent } from "@/lib/analytics";
@@ -36,16 +37,14 @@ export const Specifications = () => {
   const [bubbleSku, setBubbleSku] = useState<string | null>(null);
   const [bubbleMessage, setBubbleMessage] = useState("");
   const [optionImage, setOptionImage] = useState<string | null>(null);
+  const modelMeta = DEMO_MODELS.find((model) => model.quote.productSku === quote?.productSku);
 
   const findOptionImage = (optionName: string): string | null => {
     const lower = optionName.toLowerCase();
-    if (lower.includes('interior') || lower.includes('seat') || lower.includes('audio')) {
-      return '/visuals/aurix-cockpit.svg';
+    if (lower.includes('version') || lower.includes('configuration')) {
+      return modelMeta?.detailImage || modelMeta?.heroImage || null;
     }
-    if (lower.includes('wheel') || lower.includes('performance') || lower.includes('track')) {
-      return '/visuals/aurix-side-profile.svg';
-    }
-    return '/visuals/aurix-hero-ev.svg';
+    return modelMeta?.detailImage || modelMeta?.heroImage || null;
   };
 
   const handleOptionSelected = (optionName: string, sku: string) => {

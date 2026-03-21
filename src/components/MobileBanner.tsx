@@ -8,7 +8,7 @@ export const MobileBanner = () => {
         <div className="text-sm text-blue-800">
           <p className="font-semibold mb-1">You're viewing this on mobile</p>
           <p className="text-blue-600 leading-relaxed">
-            You can review your Aurix build and chat with the product guide here.
+            You can review your Tasco Auto build and chat with the product guide here.
             For the full configuration workspace, switch to a tablet or desktop where the visualizer and option panels have more room.
           </p>
         </div>

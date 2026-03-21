@@ -138,14 +138,21 @@ export const calculateQuoteBreakdown = (quote: Quote | null): QuoteBreakdown => 
  */
 export const formatCurrency = (
   amount: number,
-  currency?: { symbol: string; position: "before" | "after" }
+  currency?: {
+    symbol: string;
+    position: 'before' | 'after';
+    thousandSeparator?: string;
+  }
 ): string => {
-  const formatted = amount.toLocaleString("en-US", {
+  const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  });
+  })
+    .format(amount)
+    .split(',')
+    .join(currency?.thousandSeparator ?? ',');
 
-  const symbol = currency?.symbol || "€";
+  const symbol = currency?.symbol || 'EUR';
 
   if (currency?.position === "before") {
     return `${symbol}${formatted}`;
