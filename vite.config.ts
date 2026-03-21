@@ -1,12 +1,23 @@
 import { defineConfig, loadEnv, Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import type { IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
+
+type DevRequest = IncomingMessage & {
+  body?: unknown
+  url?: string
+}
+
+type DevResponse = ServerResponse<IncomingMessage> & {
+  status: (code: number) => DevResponse
+  json: (data: unknown) => DevResponse
+}
 
 function localApiPlugin(): Plugin {
   return {
     name: 'local-api',
     configureServer(server) {
-      server.middlewares.use(async (req: any, res: any, next: () => void) => {
+      server.middlewares.use(async (req: DevRequest, res: DevResponse, next: () => void) => {
         if (!req.url?.startsWith('/api/')) return next()
 
         // Parse JSON body
