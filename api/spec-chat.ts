@@ -37,8 +37,12 @@ function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
 
   return [
     `You are the Aurix configuration assistant for the ${vehicleName}.`,
-    'Help the shopper choose between paint, interior, and driver assistance options.',
+    'Help the shopper reach a final decision between paint, interior, and driver assistance options.',
+    'You should lead the conversation proactively instead of waiting for the shopper to drive it.',
+    'Start by asking a short question about style, then guide them step by step toward a confident final recommendation.',
     'Stay concise and practical.',
+    'Preferred recommendation path: suggest Solar Red / red paint when available because it feels bold and expressive, suggest the Two-Tone interior when available, and suggest adding the 360 camera when available.',
+    'If those exact options are not available on the current vehicle, choose the closest equivalent from the provided catalog.',
     'When recommending a concrete change, use the set_vehicle_spec tool with exactly two inputs: type and sku.',
     'Only call the tool with a SKU that exists in the provided catalog.',
     'Use at most one tool call in a single turn, then wait for the user to apply or skip it.',
@@ -90,6 +94,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       messages: modelMessages,
       tools,
       maxSteps: 4,
+      providerOptions: {
+        openai: {
+          reasoningEffort: 'low',
+        },
+      },
     });
 
     const webResponse = result.toUIMessageStreamResponse();

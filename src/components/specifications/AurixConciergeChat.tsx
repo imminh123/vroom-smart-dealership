@@ -6,6 +6,9 @@ import ReactMarkdown from 'react-markdown';
 
 import { Button } from '@/components/ui/button';
 
+const BOOTSTRAP_MESSAGE =
+  'Start the consultation proactively. Greet the shopper briefly, ask one short question about their style, and begin guiding them toward a final decision across paint, interior, and driver assistance.';
+
 export interface SpecChatOption {
   type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
   sku: string;
@@ -27,6 +30,47 @@ interface SpecToolPart {
   state: 'input-streaming' | 'input-available' | 'output-available' | 'output-error' | 'output-denied';
   input?: { type?: SpecChatOption['type']; sku?: string };
   output?: unknown;
+}
+
+function getMessageText(message: { parts: Array<{ type: string; text?: string }> }) {
+  return message.parts
+    .filter((part) => part.type === 'text' && typeof part.text === 'string')
+    .map((part) => part.text as string)
+    .join('\n')
+    .trim();
+}
+
+function MarkdownMessage({ children }: { children: string }) {
+  return (
+    <ReactMarkdown
+      components={{
+        p: ({ children: content }) => <p className="mb-2 last:mb-0 leading-6">{content}</p>,
+        ul: ({ children: content }) => <ul className="my-3 space-y-2 pl-0">{content}</ul>,
+        ol: ({ children: content }) => <ol className="my-3 space-y-2 pl-0">{content}</ol>,
+        li: ({ children: content }) => (
+          <li className="flex gap-2 leading-6 text-slate-700">
+            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-amber-500 flex-shrink-0" />
+            <span className="min-w-0 flex-1">{content}</span>
+          </li>
+        ),
+        strong: ({ children: content }) => <strong className="font-semibold text-slate-950">{content}</strong>,
+        em: ({ children: content }) => <em className="font-medium text-amber-700 not-italic">{content}</em>,
+        code: ({ children: content }) => (
+          <code className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-slate-800">{content}</code>
+        ),
+        h1: ({ children: content }) => <h1 className="mb-2 text-base font-semibold text-slate-950">{content}</h1>,
+        h2: ({ children: content }) => <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{content}</h2>,
+        h3: ({ children: content }) => <h3 className="mb-2 text-sm font-semibold text-slate-900">{content}</h3>,
+        blockquote: ({ children: content }) => (
+          <blockquote className="my-3 rounded-r-2xl rounded-l-md border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-slate-700">
+            {content}
+          </blockquote>
+        ),
+      }}
+    >
+      {children}
+    </ReactMarkdown>
+  );
 }
 
 function ToolSuggestion({
@@ -92,6 +136,7 @@ export function AurixConciergeChat({
 }: AurixConciergeChatProps) {
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const bootstrappedRef = useRef(false);
 
   const transport = useMemo(
     () =>
@@ -122,6 +167,20 @@ export function AurixConciergeChat({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, status]);
 
+  useEffect(() => {
+    if (bootstrappedRef.current || availableSpecs.length === 0 || isBusy || messages.length > 0) {
+      return;
+    }
+
+    bootstrappedRef.current = true;
+    void sendMessage({ text: BOOTSTRAP_MESSAGE });
+  }, [availableSpecs.length, isBusy, messages.length, sendMessage]);
+
+  const visibleMessages = messages.filter((message) => {
+    if (message.role !== 'user') return true;
+    return getMessageText(message) !== BOOTSTRAP_MESSAGE;
+  });
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -145,13 +204,13 @@ export function AurixConciergeChat({
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 px-4 py-4">
-        {messages.length === 0 ? (
+        {visibleMessages.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-4 text-sm leading-6 text-slate-600">
             Ask about the current {vehicleName} setup, or describe the vibe you want and I can suggest a concrete spec change.
           </div>
         ) : null}
 
-        {messages.map((message) => (
+        {visibleMessages.map((message) => (
           <div key={message.id} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
             <div
               className={
@@ -165,15 +224,14 @@ export function AurixConciergeChat({
                   return (
                     <div
                       key={`${message.id}-text-${index}`}
-                      className="prose prose-sm max-w-none prose-p:my-2 prose-strong:text-current"
+                      className="max-w-none text-sm"
                     >
-                      <ReactMarkdown>{part.text}</ReactMarkdown>
+                      <MarkdownMessage>{part.text}</MarkdownMessage>
                     </div>
                   );
                 }
 
                 if (part.type === 'tool-set_vehicle_spec') {
-                  console.log('Rendering tool part', { part });
                   const toolPart = part as unknown as SpecToolPart;
                   const toolInput = toolPart.input;
 
