@@ -14,7 +14,7 @@ const LAST_SELECTED_MODEL_KEY = 'selected-model-slug';
 const SPECIFICATIONS_MODEL_MAP: Record<string, string> = {
   'geely-coolray': 'nova-rs',
   'geely-ex5': 'eclipse-gt',
-  'geely-monjaro': 'atlas-touring',
+  'geely-monjaro': 'eclipse-gt',
   'volvo-ec40': 'eclipse-gt',
 };
 
