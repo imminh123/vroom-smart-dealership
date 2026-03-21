@@ -299,15 +299,10 @@ const RecommendationsScreen = () => {
     [profile],
   );
 
-  const buildCustomizationPath = (recommendation: Recommendation) => {
-    const params = new URLSearchParams(location.search);
-    params.set('model', recommendation.modelSlug);
-    params.set('demoModel', recommendation.modelSlug);
-    const query = params.toString();
-    return `/specifications${query ? `?${query}` : ''}`;
-  };
+  const buildCustomizationPath = (_recommendation: Recommendation) => '/specifications';
 
   const handleCustomizeRecommendation = (recommendation: Recommendation) => {
+    window.sessionStorage.setItem('selected-model-slug', recommendation.modelSlug);
     trackEvent('recommendation_customize_selected', {
       recommendationId: recommendation.id,
       recommendationName: recommendation.name,

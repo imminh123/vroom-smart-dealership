@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DEMO_MODELS } from '@/data/demoQuotes';
 import { Quote, LocalizedText } from '@/types/quote';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 interface DashboardHeroProps {
   quote: Quote | null;
@@ -15,7 +15,6 @@ const getLocalizedText = (text: LocalizedText | undefined, locale: string = "en"
 
 export const DashboardHero = ({ quote }: DashboardHeroProps) => {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const productName = quote?.pricingSnapshot?.product.name
     ? getLocalizedText(quote.pricingSnapshot.product.name)
@@ -77,7 +76,7 @@ export const DashboardHero = ({ quote }: DashboardHeroProps) => {
             </div>
 
             <Button
-              onClick={() => navigate(`/specifications${location.search}`)}
+              onClick={() => navigate('/specifications')}
               variant="outline"
               className="w-fit rounded-full border-white/28 bg-white/10 px-6 text-white hover:bg-white/16"
             >

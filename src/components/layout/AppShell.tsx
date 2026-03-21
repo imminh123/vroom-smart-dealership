@@ -12,14 +12,30 @@ const navLinks = [
   { to: "/specifications", label: "Configuration" },
   { to: "/quote", label: "Offer" },
 ];
+const LAST_SELECTED_MODEL_KEY = 'selected-model-slug';
 
 export const AppShell = ({ sidebar, children }: AppShellProps) => {
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname === path;
 
-  // Helper to preserve query params when navigating
-  const getNavPath = (path: string) => `${path}${location.search}`;
+  // Preserve query params across the main flow, but keep /specifications clean.
+  const getNavPath = (path: string) => {
+    if (path === '/specifications') {
+      return path;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const persistedModel = window.sessionStorage.getItem(LAST_SELECTED_MODEL_KEY);
+
+    if (persistedModel) {
+      params.set('model', persistedModel);
+      params.set('demoModel', persistedModel);
+    }
+
+    const query = params.toString();
+    return `${path}${query ? `?${query}` : ''}`;
+  };
 
   return (
     <div className="min-h-screen bg-background-page font-sans">
