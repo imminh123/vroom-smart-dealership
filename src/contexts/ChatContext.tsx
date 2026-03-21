@@ -47,7 +47,7 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   const [userMessage, setUserMessage] = useState<string | null>(null);
   const [showUserMessage, setShowUserMessage] = useState<boolean>(true);
   const [aiMessage, setAiMessage] = useState<string>(
-    "Welcome to Aurix Studio. I can help you weigh comfort, performance, range, and option choices while you shape your build."
+    "I can answer questions about Tasco Auto, the brands it distributes in Vietnam, and the latest company details captured in this source-backed knowledge base."
   );
   const [selectedLocation, setSelectedLocation] = useState<string>(locations[0]);
   const [customLocation, setCustomLocation] = useState<string>("");

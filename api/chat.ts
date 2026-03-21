@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { TASCO_AUTO_KNOWLEDGE_BASE } from '../src/data/tascoAutoKnowledgeBase';
 
 type LocalizedText = Record<string, string>;
 
@@ -46,10 +47,13 @@ interface ChatRequestBody {
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
 const SYSTEM_INSTRUCTIONS = [
-  'You are the Aurix Product Guide for a premium EV configurator.',
-  'Help shoppers compare comfort, performance, range, charging, interior, paint, and option choices.',
+  'You are the Tasco Auto guide for a dealership and mobility platform in Vietnam.',
+  'Use the provided Tasco knowledge base for company, portfolio, brand, showroom, market-share, EV charging, Carpla, and VETC questions.',
+  'Help shoppers compare comfort, performance, range, charging, interior, paint, and option choices when the question is about the currently configured vehicle.',
   'Use the provided quote context when it is available.',
-  'Do not invent specific specs, pricing, or availability that are not in the provided context.',
+  'Do not invent missing brand names, specs, pricing, or availability.',
+  'When counts or launches depend on time, mention the exact date from the knowledge context.',
+  'If the knowledge base notes uncertainty, keep that uncertainty in your answer instead of guessing.',
   'If the user asks for a recommendation, explain the tradeoff briefly and give a practical suggestion.',
   'Keep answers concise, warm, and easy to scan.',
 ].join(' ');
@@ -76,7 +80,7 @@ function buildQuoteSummary(quote?: QuotePayload | null, locationPreference?: str
   }
 
   const currencySymbol = quote.settingsSnapshot?.currency?.symbol || '$';
-  const productName = getLocalizedText(quote.pricingSnapshot?.product?.name) || quote.productSku || 'Aurix vehicle';
+  const productName = getLocalizedText(quote.pricingSnapshot?.product?.name) || quote.productSku || 'Configured vehicle';
   const options = (quote.pricingSnapshot?.product?.selectedOptions || [])
     .slice(0, 12)
     .map((option) => {
@@ -99,6 +103,49 @@ function buildQuoteSummary(quote?: QuotePayload | null, locationPreference?: str
     `Selected options: ${options.length > 0 ? options.join('; ') : 'None listed'}`,
     `Dealer extras: ${extras.length > 0 ? extras.join('; ') : 'None listed'}`,
     `Customer location preference: ${locationPreference || 'Not provided'}`,
+  ].join('\n');
+}
+
+function buildKnowledgeContext(): string {
+  const company = TASCO_AUTO_KNOWLEDGE_BASE.company;
+  const portfolioSnapshots = company.portfolioSnapshots
+    .map((snapshot) => {
+      const marketShare = snapshot.marketShare ? `, ${snapshot.marketShare}` : '';
+      return `- ${snapshot.asOf}: ${snapshot.showrooms}, ${snapshot.brandCount}${marketShare}. ${snapshot.note}`;
+    })
+    .join('\n');
+
+  const brands = TASCO_AUTO_KNOWLEDGE_BASE.brands
+    .map((brand) => {
+      const models = brand.knownModels.length > 0 ? ` Models: ${brand.knownModels.join(', ')}.` : '';
+      return `- ${brand.name} | ${brand.relationship} | ${brand.segment}. ${brand.summary}${models}`;
+    })
+    .join('\n');
+
+  const ecosystem = TASCO_AUTO_KNOWLEDGE_BASE.ecosystem
+    .map((entry) => `- ${entry.name}: ${entry.summary}`)
+    .join('\n');
+
+  return [
+    `Knowledge base last verified on: ${TASCO_AUTO_KNOWLEDGE_BASE.lastVerifiedOn}`,
+    `Company: ${company.name}. ${company.positioning}`,
+    `Head office: ${company.headquarters}`,
+    `Contact: ${company.contact.phone} | ${company.contact.email}`,
+    '',
+    'Research notes:',
+    ...TASCO_AUTO_KNOWLEDGE_BASE.researchNotes.map((note) => `- ${note}`),
+    '',
+    'Portfolio snapshots:',
+    portfolioSnapshots,
+    '',
+    'Strategic highlights:',
+    ...company.strategicHighlights.map((highlight) => `- ${highlight}`),
+    '',
+    'Directly named brands:',
+    brands,
+    '',
+    'Mobility ecosystem:',
+    ecosystem,
   ].join('\n');
 }
 
@@ -145,12 +192,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const quoteSummary = buildQuoteSummary(body.quote, body.locationPreference);
+  const knowledgeContext = buildKnowledgeContext();
   const input = [
     'Customer question:',
     message,
     '',
     'Current quote context:',
     quoteSummary,
+    '',
+    'Tasco Auto knowledge context:',
+    knowledgeContext,
   ].join('\n');
 
   try {
@@ -164,7 +215,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         model: DEFAULT_MODEL,
         instructions: SYSTEM_INSTRUCTIONS,
         input,
-        max_output_tokens: 350,
+        max_output_tokens: 450,
       }),
     });
 
