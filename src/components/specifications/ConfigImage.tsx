@@ -1,7 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 
-import { ConfigurationOptions } from '@/contexts/ConfigurationContext';
-import { DEMO_MODELS } from '@/data/demoQuotes';
 import { Quote } from '@/types/quote';
 
 import overviewVideo from '@/videos/overview.mp4';
@@ -21,130 +19,67 @@ export const VIDEO_MAP = {
 export type VideoKey = keyof typeof VIDEO_MAP;
 
 interface ConfigImageProps {
-  currentConfig?: ConfigurationOptions;
   quote: Quote | null;
-  optionImage?: string | null;
   videoClip?: string;
   children?: ReactNode;
 }
 
-export const ConfigImage = ({
-  currentConfig: _currentConfig,
-  quote,
-  optionImage,
-  videoClip,
-  children,
-}: ConfigImageProps) => {
-  const modelMeta = DEMO_MODELS.find((model) => model.quote.productSku === quote?.productSku);
-  const activeVideoClip = videoClip ?? VIDEO_MAP.overview;
+export const ConfigImage = ({ quote, videoClip = VIDEO_MAP.overview, children }: ConfigImageProps) => {
   const refA = useRef<HTMLVideoElement>(null);
   const refB = useRef<HTMLVideoElement>(null);
   const [activeSlot, setActiveSlot] = useState<'a' | 'b'>('a');
-  const prevClipRef = useRef(activeVideoClip);
-  const showVideoMode = Boolean(videoClip);
+  const prevClipRef = useRef(videoClip);
 
+  // Initialise slot A with the first clip
   useEffect(() => {
-    if (!showVideoMode) return;
     if (refA.current) {
-      refA.current.src = activeVideoClip;
+      refA.current.src = videoClip;
       refA.current.load();
       refA.current.play().catch(() => {});
     }
-  }, [activeVideoClip, showVideoMode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  // Crossfade to next clip whenever videoClip changes
   useEffect(() => {
-    if (!showVideoMode || activeVideoClip === prevClipRef.current) return;
-    prevClipRef.current = activeVideoClip;
+    if (videoClip === prevClipRef.current) return;
+    prevClipRef.current = videoClip;
 
     const inactive = activeSlot === 'a' ? refB.current : refA.current;
     if (!inactive) return;
 
-    inactive.src = activeVideoClip;
+    inactive.src = videoClip;
     inactive.load();
     inactive.play().catch(() => {});
-    setActiveSlot((slot) => (slot === 'a' ? 'b' : 'a'));
-  }, [activeSlot, activeVideoClip, showVideoMode]);
+    setActiveSlot((s) => (s === 'a' ? 'b' : 'a'));
+  }, [videoClip, activeSlot]);
 
   if (!quote) {
-    return <div className="h-full min-h-[500px] bg-gray-100 animate-pulse" />;
+    return <div className="h-full min-h-[500px] bg-black animate-pulse" />;
   }
 
   return (
-    <div className="relative h-full min-h-[500px] overflow-hidden rounded-[32px] bg-[linear-gradient(145deg,#edf2f6_0%,#dfe6ee_45%,#d4dde6_100%)]">
-      {showVideoMode ? (
-        <>
-          <div className="absolute inset-0 bg-black" />
-          <video
-            ref={refA}
-            muted
-            autoPlay
-            loop
-            playsInline
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-            style={{ opacity: activeSlot === 'a' ? 1 : 0 }}
-          />
-          <video
-            ref={refB}
-            muted
-            autoPlay
-            loop
-            playsInline
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-            style={{ opacity: activeSlot === 'b' ? 1 : 0 }}
-          />
-          {modelMeta && (
-            <>
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,17,24,0.2),rgba(12,17,24,0.45))]" />
-              <img
-                src={modelMeta.heroImage}
-                alt={`${modelMeta.name} official image`}
-                className="absolute inset-0 h-full w-full object-contain p-8 drop-shadow-[0_30px_50px_rgba(0,0,0,0.28)]"
-              />
-            </>
-          )}
-        </>
-      ) : modelMeta ? (
-        <>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.8),transparent_32%),radial-gradient(circle_at_bottom_right,rgba(39,60,89,0.18),transparent_34%)]" />
-          <img
-            src={modelMeta.heroImage}
-            alt={`${modelMeta.name} official image`}
-            className="absolute inset-0 h-full w-full object-contain p-8"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(143,183,255,0.16),transparent_24%),radial-gradient(circle_at_30%_80%,rgba(255,214,165,0.18),transparent_28%)]" />
-        </>
-      ) : (
-        <>
-          <div className="absolute inset-0 bg-black" />
-          <video
-            ref={refA}
-            muted
-            autoPlay
-            loop
-            playsInline
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-            style={{ opacity: activeSlot === 'a' ? 1 : 0 }}
-          />
-          <video
-            ref={refB}
-            muted
-            autoPlay
-            loop
-            playsInline
-            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-            style={{ opacity: activeSlot === 'b' ? 1 : 0 }}
-          />
-        </>
-      )}
-      {optionImage && (
-        <div className="absolute right-5 top-5 hidden w-44 overflow-hidden rounded-[22px] border border-white/40 bg-white/65 p-3 shadow-[0_18px_45px_rgba(21,31,42,0.14)] backdrop-blur md:block">
-          <img
-            src={optionImage}
-            alt="Selected option detail"
-            className="h-28 w-full rounded-[14px] object-cover"
-          />
-        </div>
-      )}
+    <div className="relative h-full min-h-[500px] overflow-hidden rounded-[32px] bg-black">
+      {/* Slot A */}
+      <video
+        ref={refA}
+        muted
+        autoPlay
+        loop
+        playsInline
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
+        style={{ opacity: activeSlot === 'a' ? 1 : 0 }}
+      />
+      {/* Slot B */}
+      <video
+        ref={refB}
+        muted
+        autoPlay
+        loop
+        playsInline
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
+        style={{ opacity: activeSlot === 'b' ? 1 : 0 }}
+      />
       {children}
     </div>
   );

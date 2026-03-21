@@ -22,12 +22,9 @@ const getLocalizedText = (text: LocalizedText | undefined, locale: string = 'en'
   return text[locale] || text['en'] || '';
 };
 
-const formatPrice = (
-  price: number,
-  currency?: { symbol: string; position: 'before' | 'after'; thousandSeparator?: string },
-): string => {
+const formatPrice = (price: number): string => {
   if (price === 0) return 'Included';
-  return formatCurrency(price, currency);
+  return `$${price.toLocaleString('en-US')}`;
 };
 
 export const OptionsPanel = ({
@@ -49,7 +46,6 @@ export const OptionsPanel = ({
   });
 
   const breakdown = calculateQuoteBreakdown(quote);
-  const currency = quote?.settingsSnapshot?.currency;
 
   const toggleSection = (sectionId: string) => {
     setOpenSections((prev) => {
@@ -145,7 +141,7 @@ export const OptionsPanel = ({
                   </span>
                   <span className="text-sm flex-1">{optionName}</span>
                   <span className="text-sm text-gray-500 ml-2 whitespace-nowrap">
-                    {formatPrice(option.price, currency)}
+                    {formatPrice(option.price)}
                   </span>
                 </label>
                 {isDisabled && state?.reasons && (
@@ -206,7 +202,7 @@ export const OptionsPanel = ({
             </span>
             <span className="text-sm flex-1">{optionName}</span>
             <span className="text-sm text-gray-500 ml-2 whitespace-nowrap">
-              {formatPrice(option.price, currency)}
+              {formatPrice(option.price)}
             </span>
           </label>
           {isDisabled && state?.reasons && (

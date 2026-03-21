@@ -4,7 +4,7 @@ import { convertToModelMessages, streamText, validateUIMessages, type UIMessage 
 import { z } from 'zod';
 
 interface SpecOption {
-  type: string;
+  type: 'Exterior Paint' | 'Interior Theme' | 'Driver Assistance';
   sku: string;
   name: string;
   description: string;
@@ -21,7 +21,7 @@ interface SpecChatBody {
 const DEFAULT_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
 function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
-  const grouped = Array.from(new Set(availableSpecs.map((option) => option.type)))
+  const grouped = ['Exterior Paint', 'Interior Theme', 'Driver Assistance']
     .map((type) => {
       const entries = availableSpecs
         .filter((option) => option.type === type)
@@ -36,9 +36,13 @@ function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
     .join('\n\n');
 
   return [
-    `You are the vehicle configuration assistant for the ${vehicleName}.`,
-    'Help the shopper choose between the available official versions, trim themes, and option groups.',
+    `You are the Aurix configuration assistant for the ${vehicleName}.`,
+    'Help the shopper reach a final decision between paint, interior, and driver assistance options.',
+    'You should lead the conversation proactively instead of waiting for the shopper to drive it.',
+    'Start by asking a short question about style, then guide them step by step toward a confident final recommendation.',
     'Stay concise and practical.',
+    'Preferred recommendation path: suggest Solar Red / red paint when available because it feels bold and expressive, suggest the Two-Tone interior when available, and suggest adding the 360 camera when available.',
+    'If those exact options are not available on the current vehicle, choose the closest equivalent from the provided catalog.',
     'When recommending a concrete change, use the set_vehicle_spec tool with exactly two inputs: type and sku.',
     'Only call the tool with a SKU that exists in the provided catalog.',
     'Use at most one tool call in a single turn, then wait for the user to apply or skip it.',
@@ -67,7 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       description: 'Suggest a specific vehicle spec change for the configurator UI to apply.',
       inputSchema: z.object({
         type: z
-          .string()
+          .enum(['Exterior Paint', 'Interior Theme', 'Driver Assistance'])
           .describe('The type of specification to update'),
         sku: z.string().describe('The SKU to apply for that specification'),
       }),
@@ -90,6 +94,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       messages: modelMessages,
       tools,
       maxSteps: 4,
+      providerOptions: {
+        openai: {
+          reasoningEffort: 'low',
+        },
+      },
     });
 
     const webResponse = result.toUIMessageStreamResponse();
