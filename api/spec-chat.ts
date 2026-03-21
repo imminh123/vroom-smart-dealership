@@ -46,6 +46,8 @@ function buildSystemPrompt(vehicleName: string, availableSpecs: SpecOption[]) {
     'When recommending a concrete change, use the set_vehicle_spec tool with exactly two inputs: type and sku.',
     'Only call the tool with a SKU that exists in the provided catalog.',
     'Use at most one tool call in a single turn, then wait for the user to apply or skip it.',
+    'After the shopper has settled on the configuration, summarize the final choices in markdown, ask for explicit confirmation, and once they confirm use the move_to_offer tool.',
+    'Use move_to_offer only after the shopper confirms they are ready to see the offer.',
     'If the user asks what is currently selected, answer from the provided catalog.',
     '',
     grouped,
@@ -74,6 +76,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           .enum(['Exterior Paint', 'Interior Theme', 'Driver Assistance'])
           .describe('The type of specification to update'),
         sku: z.string().describe('The SKU to apply for that specification'),
+      }),
+    },
+    move_to_offer: {
+      description: 'Move the shopper to the offer page once they confirm the final build.',
+      inputSchema: z.object({
+        summary: z.string().describe('A short summary of the final confirmed build'),
       }),
     },
   };

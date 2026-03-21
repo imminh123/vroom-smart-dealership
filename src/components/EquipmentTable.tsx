@@ -19,6 +19,14 @@ interface EquipmentTableProps {
   addedOptions?: SelectedOption[];
   className?: string;
   onRowChatClick?: (name: string, sku: string | null, anchorTop: number) => void;
+  purchasePlanningSections?: Array<{
+    title: string;
+    items: Array<{
+      name: string;
+      value: string;
+      note: string;
+    }>;
+  }>;
 }
 
 const getLocalizedText = (text: LocalizedText | undefined, locale: string = "en"): string => {
@@ -49,6 +57,7 @@ export const EquipmentTable = ({
   addedOptions,
   className,
   onRowChatClick,
+  purchasePlanningSections,
 }: EquipmentTableProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -304,6 +313,69 @@ export const EquipmentTable = ({
                 ))}
               </TableBody>
             </Table>
+          </div>
+        </div>
+      )}
+
+      {purchasePlanningSections && purchasePlanningSections.length > 0 && (
+        <div>
+          <h2 className="text-xl font-semibold mb-6">
+            Taxes, Fees & Delivery Extras
+          </h2>
+          <div className="space-y-6">
+            {purchasePlanningSections.map((section) => (
+              <div key={section.title}>
+                <div className="bg-gray-100 rounded-sm px-4 py-3">
+                  <span className="text-sm font-semibold">{section.title}</span>
+                </div>
+                <div className="border border-t-0 rounded-b-lg overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-gray-200 hover:bg-gray-200">
+                        <TableHead className="w-1/4">Category</TableHead>
+                        <TableHead className="w-1/2">Description</TableHead>
+                        <TableHead className="text-right">Price</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {section.items.map((item, index) => (
+                        <TableRow
+                          key={`${section.title}-${item.name}`}
+                          className={cn(
+                            "group cursor-pointer hover:bg-gray-100 transition-colors",
+                            index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                          )}
+                          data-equipment-row
+                          onClick={(e) =>
+                            handleRowClick(
+                              e,
+                              `${item.name}: ${item.note}`,
+                              null
+                            )
+                          }
+                        >
+                          <TableCell className="text-gray-600">
+                            {section.title}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            <div className="space-y-1">
+                              <p>{item.name}</p>
+                              <p className="text-sm font-normal text-gray-500">{item.note}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            <div className="flex items-center justify-end gap-2">
+                              {item.value}
+                              <MessageCircle className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { Lightbulb, Shield, Layers, ScanLine, Zap } from 'lucide-react';
 import { VIDEO_MAP } from '@/components/specifications/ConfigImage';
 
-interface Spec {
+export interface SpecHighlight {
   id: string;
   icon: React.ElementType;
   label: string;
@@ -9,7 +9,7 @@ interface Spec {
   video: string;
 }
 
-const SPECS: Spec[] = [
+const SPECS: SpecHighlight[] = [
   { id: 'headlights', icon: Lightbulb,  label: 'Headlights',   value: 'Matrix LED',        video: VIDEO_MAP.headlight },
   { id: 'airbags',    icon: Shield,      label: 'Airbags',      value: '8 Total',            video: VIDEO_MAP.overview  },
   { id: 'cabin',      icon: Layers,      label: 'Glass Roof',   value: 'Panoramic',          video: VIDEO_MAP.interior  },
@@ -19,7 +19,7 @@ const SPECS: Spec[] = [
 
 interface SpecHighlightsProps {
   activeVideoClip: string;
-  onSpecClick: (video: string) => void;
+  onSpecClick: (spec: SpecHighlight) => void;
 }
 
 export const SpecHighlights = ({ activeVideoClip, onSpecClick }: SpecHighlightsProps) => {
@@ -30,7 +30,7 @@ export const SpecHighlights = ({ activeVideoClip, onSpecClick }: SpecHighlightsP
         return (
           <button
             key={id}
-            onClick={() => onSpecClick(video)}
+            onClick={() => onSpecClick({ id, icon: Icon, label, value, video })}
             className={`group flex flex-col items-start gap-1.5 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200 ${
               isActive
                 ? 'border-brandSecondary bg-brandSecondary/5 shadow-sm'

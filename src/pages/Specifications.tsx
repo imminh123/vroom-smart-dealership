@@ -3,7 +3,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { OptionsPanel } from "@/components/specifications/OptionsPanel";
 import { ConfigImage, VIDEO_MAP } from "@/components/specifications/ConfigImage";
 import { AurixConciergeChat, type SpecChatOption } from "@/components/specifications/AurixConciergeChat";
-import { SpecHighlights } from "@/components/specifications/SpecHighlights";
+import { SpecHighlights, type SpecHighlight } from "@/components/specifications/SpecHighlights";
 import { TextEditsFab } from "@/components/TextEditsFab";
 import { useQuoteContext } from "@/contexts/QuoteContext";
 import { useConfiguration } from "@/contexts/ConfigurationContext";
@@ -31,6 +31,7 @@ export const Specifications = () => {
 
   const {
     isDirty,
+    initialSkus,
     selectedSkus,
     productData,
     optionStates,
@@ -40,6 +41,7 @@ export const Specifications = () => {
   } = useConfiguration();
 
   const [activeVideoClip, setActiveVideoClip] = useState<string>(VIDEO_MAP.overview);
+  const [activeHighlight, setActiveHighlight] = useState<Pick<SpecHighlight, 'id' | 'label' | 'value'> | null>(null);
 
   const handleOptionSelected = (optionName: string, sku: string) => {
     void optionName;
@@ -116,6 +118,34 @@ export const Specifications = () => {
     return [...paintOptions, ...interiorOptions, ...assistanceOptions];
   }, [productData, selectedSkus]);
 
+  const offerPreview = useMemo(() => {
+    const selectedOptions = availableSpecs
+      .filter((option) => option.selected)
+      .map((option) => ({
+        type: option.type,
+        name: option.name,
+        sku: option.sku,
+      }));
+
+    const initialOptionTotal = Array.from(initialSkus).reduce((sum, sku) => {
+      return sum + (productData?.options[sku]?.price ?? 0);
+    }, 0);
+
+    const selectedOptionTotal = Array.from(selectedSkus).reduce((sum, sku) => {
+      return sum + (productData?.options[sku]?.price ?? 0);
+    }, 0);
+
+    const estimatedTotal = (quote?.totalPrice ?? 0) + (selectedOptionTotal - initialOptionTotal);
+    const currency = quote?.settingsSnapshot?.currency?.symbol ?? '$';
+    const estimatedTotalFormatted = `${currency}${estimatedTotal.toLocaleString('en-US')}`;
+
+    return {
+      estimatedTotal,
+      estimatedTotalFormatted,
+      selectedOptions,
+    };
+  }, [availableSpecs, initialSkus, productData, quote?.settingsSnapshot?.currency?.symbol, quote?.totalPrice, selectedSkus]);
+
   const handleApplySpec = (type: SpecChatOption['type'], sku: string) => {
     if (!productData) return;
 
@@ -146,6 +176,13 @@ export const Specifications = () => {
     <AppShell
       sidebar={
         <>
+          <AurixConciergeChat
+            vehicleName={getLocalizedText(productData.name)}
+            availableSpecs={availableSpecs}
+            onApplySpec={handleApplySpec}
+            offerPreview={offerPreview}
+            highlightPrompt={activeHighlight}
+          />
           <div className="bg-white mb-4 md:mb-6 lg:mb-8 overflow-hidden flex flex-col flex-1 min-h-0">
             <OptionsPanel
               productData={productData}
@@ -158,11 +195,7 @@ export const Specifications = () => {
               onOptionSelected={handleOptionSelected}
             />
           </div>
-          <AurixConciergeChat
-            vehicleName={getLocalizedText(productData.name)}
-            availableSpecs={availableSpecs}
-            onApplySpec={handleApplySpec}
-          />
+         
         </>
       }
     >
@@ -176,7 +209,14 @@ export const Specifications = () => {
         </div>
         <SpecHighlights
           activeVideoClip={activeVideoClip}
-          onSpecClick={setActiveVideoClip}
+          onSpecClick={(spec) => {
+            setActiveVideoClip(spec.video);
+            setActiveHighlight({
+              id: spec.id,
+              label: spec.label,
+              value: spec.value,
+            });
+          }}
         />
       </div>
       <TextEditsFab />
