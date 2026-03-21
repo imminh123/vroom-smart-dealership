@@ -452,6 +452,9 @@ const buildActiveFilterBadges = (filters: RecommendationFilterState) => {
   ];
 };
 
+const getRecommendationIdsForFilters = (filters: RecommendationFilterState) =>
+  RECOMMENDATIONS.filter((recommendation) => matchesAiFilters(recommendation, filters)).map((recommendation) => recommendation.id);
+
 const RecommendationsScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -477,7 +480,7 @@ const RecommendationsScreen = () => {
     () => NARROWING_STAGES.find((stage) => stage.key === currentStageKey) ?? null,
     [currentStageKey],
   );
-  const isComparisonMode = visibleRecommendationIds.length === 3 || currentStageKey === null;
+  const isComparisonMode = visibleRecommendationIds.length <= 3 || currentStageKey === null;
 
   const visibleRecommendations = useMemo(() => {
     const ordering = new Map(RECOMMENDATIONS.map((item, index) => [item.id, index]));
@@ -486,6 +489,16 @@ const RecommendationsScreen = () => {
       .filter((item) => matchesAiFilters(item, activeAiFilters))
       .sort((a, b) => (ordering.get(a.id) ?? 0) - (ordering.get(b.id) ?? 0));
   }, [activeAiFilters, visibleRecommendationIds]);
+  const comparisonHeadline =
+    visibleRecommendations.length === 1
+      ? 'Your best-fit car is ready to choose.'
+      : visibleRecommendations.length === 2
+        ? 'Two strong fits are ready to choose from.'
+        : 'Choose from the final shortlist.';
+  const comparisonDescription =
+    visibleRecommendations.length <= 1
+      ? 'The shortlist is now focused enough to move from discovery into decision. Open this car to continue into configuration.'
+      : 'The shortlist is now focused enough to move from discovery into decision. Compare the remaining options, then open the best fit.';
 
   const personaSummary = useMemo(
     () =>
@@ -528,6 +541,9 @@ const RecommendationsScreen = () => {
 
   const handleApplyAiFilters = (filters: RecommendationFilterState) => {
     setActiveAiFilters(filters);
+    const nextIds = getRecommendationIdsForFilters(filters);
+    setVisibleRecommendationIds(nextIds);
+    setCurrentStageKey(nextIds.length <= 3 ? null : 'focus');
   };
 
   const handleAskAboutCriterion = (recommendation: Recommendation, row: { key: CriterionKey; label: string }) => {
@@ -643,14 +659,14 @@ const RecommendationsScreen = () => {
             <div className="flex flex-col gap-4 border-b border-brandSecondary/8 pb-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.34em] text-brandSecondary/45">
-                  {isComparisonMode ? 'Final comparison' : 'Live recommendation slate'}
+                  {isComparisonMode ? 'Final shortlist' : 'Live recommendation slate'}
                 </p>
                 <h2 className="mt-2 text-[1.9rem] font-semibold leading-tight tracking-tight md:text-[2.4rem]">
-                  {isComparisonMode ? 'Three finalists, side by side.' : 'Keep the chat in focus while the shortlist narrows.'}
+                  {isComparisonMode ? comparisonHeadline : 'Keep the chat in focus while the shortlist narrows.'}
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-brandSecondary/64">
                   {isComparisonMode
-                    ? 'This state turns the flow from discovery into decision support, making tradeoffs obvious without losing the recommendation story.'
+                    ? comparisonDescription
                     : 'The assistant leads the interaction first. The recommendation grid stays visible, but secondary, until only three options remain.'}
                 </p>
               </div>
@@ -861,7 +877,12 @@ const RecommendationsScreen = () => {
                   })}
                 </div>
 
-                <div className="mt-5 hidden gap-4 xl:grid xl:grid-cols-[180px_repeat(3,minmax(0,1fr))] xl:[grid-template-rows:minmax(520px,auto)_repeat(7,minmax(88px,auto))_auto]">
+                <div
+                  className="mt-5 hidden gap-4 xl:grid xl:[grid-template-rows:minmax(520px,auto)_repeat(7,minmax(88px,auto))_auto]"
+                  style={{
+                    gridTemplateColumns: `180px repeat(${Math.max(visibleRecommendations.length, 1)}, minmax(0, 1fr))`,
+                  }}
+                >
                   <div className="row-[1] rounded-[24px] border border-brandSecondary/8 bg-brandSecondary/[0.035] p-4">
                     <p className="text-[11px] uppercase tracking-[0.3em] text-brandSecondary/42">Compare on</p>
                   </div>

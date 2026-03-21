@@ -133,7 +133,7 @@ function buildFilterBadges(filters: RecommendationFilters) {
 
 function buildBootstrapPrompt(personaSummary: string, currentStage: NarrowingStageContext, isComparisonMode: boolean) {
   if (isComparisonMode) {
-    return `${BOOTSTRAP_PROMPT_PREFIX} The buyer profile is ${personaSummary} Open the conversation proactively, explain that three finalists are ready to compare, and invite the shopper to ask about tradeoffs or pick a direction.`;
+    return `${BOOTSTRAP_PROMPT_PREFIX} The buyer profile is ${personaSummary} Open the conversation proactively, explain that the shortlist is now ready for a decision, and invite the shopper to compare tradeoffs or choose a car to continue.`;
   }
 
   const currentPrompt = currentStage?.prompt || 'Ask one short question to narrow the shortlist.';
@@ -282,14 +282,18 @@ export function RecommendationsConciergeChat({
         </span>
         <div>
           <p className="text-sm font-semibold text-slate-900">Vroom Concierge</p>
-          <p className="text-xs text-slate-500">I’ll ask a few quick questions to narrow the shortlist.</p>
+          <p className="text-xs text-slate-500">
+            {isComparisonMode ? 'I can help you compare the final options and choose a car.' : 'I’ll ask a few quick questions to narrow the shortlist.'}
+          </p>
         </div>
       </div>
 
       <div ref={scrollContainerRef} className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 px-4 py-4">
         {visibleMessages.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-4 text-sm leading-6 text-slate-600">
-            I’m lining up the best fit for {personaSummary}. Ask about tradeoffs, budget fit, or what separates each finalist.
+            {isComparisonMode
+              ? `I’m here to help you choose the best fit for ${personaSummary}. Ask about tradeoffs, budget fit, or which remaining option suits you best.`
+              : `I’m lining up the best fit for ${personaSummary}. Ask about tradeoffs, budget fit, or what separates each finalist.`}
           </div>
         ) : null}
 
@@ -380,7 +384,11 @@ export function RecommendationsConciergeChat({
                 }
               }
             }}
-            placeholder="Tell me what matters most and I’ll narrow the list..."
+            placeholder={
+              isComparisonMode
+                ? 'Ask what separates these options or tell me which one you like...'
+                : 'Tell me what matters most and I’ll narrow the list...'
+            }
             rows={1}
             disabled={isBusy}
             className="max-h-40 min-h-[44px] flex-1 resize-y border-0 bg-transparent py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"

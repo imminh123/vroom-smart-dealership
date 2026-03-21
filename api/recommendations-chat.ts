@@ -97,22 +97,22 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
 
   const stageContext = currentStage
     ? [
-        `Current narrowing stage: ${currentStage.title}`,
-        `Stage prompt: ${currentStage.prompt}`,
-        `Stage helper: ${currentStage.helper}`,
-        `Available options: ${currentStage.options.map((option) => `${option.label} (${option.hint})`).join('; ')}`,
-      ].join('\n')
-    : 'The shortlist is already in comparison mode with finalists visible.';
+      `Current narrowing stage: ${currentStage.title}`,
+      `Stage prompt: ${currentStage.prompt}`,
+      `Stage helper: ${currentStage.helper}`,
+      `Available options: ${currentStage.options.map((option) => `${option.label} (${option.hint})`).join('; ')}`,
+    ].join('\n')
+    : 'The shortlist is already in its final decision-ready state with the remaining options visible.';
 
   const activeFilterContext = activeFilters
     ? [
-        `Current AI filters:`,
-        `- Vehicle types: ${(activeFilters.vehicleTypes || []).join(', ') || 'none'}`,
-        `- Sizes: ${(activeFilters.sizes || []).join(', ') || 'none'}`,
-        `- Powertrains: ${(activeFilters.powertrains || []).join(', ') || 'none'}`,
-        `- Fuel types: ${(activeFilters.fuelTypes || []).join(', ') || 'none'}`,
-        `- Reason: ${activeFilters.reason || 'none'}`,
-      ].join('\n')
+      `Current AI filters:`,
+      `- Vehicle types: ${(activeFilters.vehicleTypes || []).join(', ') || 'none'}`,
+      `- Sizes: ${(activeFilters.sizes || []).join(', ') || 'none'}`,
+      `- Powertrains: ${(activeFilters.powertrains || []).join(', ') || 'none'}`,
+      `- Fuel types: ${(activeFilters.fuelTypes || []).join(', ') || 'none'}`,
+      `- Reason: ${activeFilters.reason || 'none'}`,
+    ].join('\n')
     : 'Current AI filters: none';
 
   return [
@@ -131,7 +131,7 @@ function buildSystemPrompt(body: RecommendationsChatBody) {
     'Use clearExisting=true when replacing the current shortlist direction with a new one, and use clearExisting=false only when the shopper is explicitly adding another constraint.',
     'If the shopper wants to remove filters or start broad again, call filter_recommendations with clearExisting=true and no filter arrays.',
     'When the page is still narrowing, keep your next-step guidance short and focused on one question at a time.',
-    'When the page is in comparison mode, help the shopper understand tradeoffs between the finalists and invite them to open the best fit.',
+    'When the page is in comparison mode, help the shopper understand tradeoffs between the remaining options and invite them to choose and open the best fit.',
     'Do not invent specs or trims beyond the provided shortlist data.',
     'Use markdown sparingly for readability.',
     '',
