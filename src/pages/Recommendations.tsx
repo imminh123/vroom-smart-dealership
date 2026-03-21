@@ -100,6 +100,26 @@ const PROFILE_LABELS: Record<keyof CustomerProfileDraft, Record<string, string>>
 
 const RECOMMENDATIONS: Recommendation[] = [
   {
+    id: 'lynkco-06-urban-premium',
+    modelSlug: 'lynkco-06',
+    name: 'Lynk & Co 06',
+    trim: 'Core Plus / Hyper Pro',
+    bodyStyle: 'Compact urban SUV',
+    priceBand: '679m - 739m VND',
+    thesis: 'The 06 adds a more style-led city-SUV option below 700m, with a youthful cabin, premium-badge pull, and a meaningful step-up safety story in Hyper Pro.',
+    strengths: ['Best sub-700m premium feel', 'Youthful SUV styling', 'Strong city size'],
+    matchTags: ['budgetRange', 'drivingMix', 'lifeStage'],
+    compare: {
+      budgetFit: 'Best for buyers under 700m VND',
+      range: '1.5L turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Excellent',
+      highwayComfort: 'Good',
+      cabinFlexibility: 'Great for singles or young couples',
+      ownershipPath: 'Strong starting point for monthly-payment buyers',
+    },
+  },
+  {
     id: 'coolray-urban-value',
     modelSlug: 'geely-coolray',
     name: 'Geely Coolray',
@@ -117,6 +137,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       highwayComfort: 'Good',
       cabinFlexibility: 'Best for 1-4 passengers',
       ownershipPath: 'Easy starting point for loan or monthly-payment buyers',
+    },
+  },
+  {
+    id: 'lynkco-01-balanced-suv',
+    modelSlug: 'lynkco-01',
+    name: 'Lynk & Co 01',
+    trim: 'Hyper / Hyper Pro | Louder',
+    bodyStyle: 'Premium city SUV',
+    priceBand: '919m - 999m VND',
+    thesis: 'The 01 is the balanced premium SUV in the middle of the market, bringing stronger cabin tech and a richer active-safety story than most value-led crossovers.',
+    strengths: ['Strong all-rounder', '23-function ADAS story', 'Premium SUV feel under 1b'],
+    matchTags: ['budgetRange', 'primaryUseNeed', 'financeIntent'],
+    compare: {
+      budgetFit: 'Strong near the top of the 700m-1b band',
+      range: '215 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Very good',
+      highwayComfort: 'Very good',
+      cabinFlexibility: 'Strong for couples and small families',
+      ownershipPath: 'Good fit for buyers comparing value versus premium feel',
     },
   },
   {
@@ -140,6 +180,26 @@ const RECOMMENDATIONS: Recommendation[] = [
     },
   },
   {
+    id: 'lynkco-08-hybrid-flagship',
+    modelSlug: 'lynkco-08-emp',
+    name: 'Lynk & Co 08 EM-P',
+    trim: 'Official Vietnam lineup',
+    bodyStyle: 'Premium PHEV SUV',
+    priceBand: 'From 1.299b VND',
+    thesis: 'The 08 EM-P is the smartest bridge for buyers who want EV-like city use without giving up long-distance confidence, thanks to its long all-electric range and 1,400 km++ travel story.',
+    strengths: ['Best hybrid-flex ownership path', '200 km EV range', 'High-end cabin feel'],
+    matchTags: ['budgetRange', 'drivingMix', 'financeIntent'],
+    compare: {
+      budgetFit: 'Strong in the 1b-1.5b band',
+      range: 'PHEV with 200 km EV range',
+      charging: 'Plug-in routine, but long-trip friendly',
+      cityDriving: 'Excellent',
+      highwayComfort: 'Excellent',
+      cabinFlexibility: 'Strong for family or executive use',
+      ownershipPath: 'Best for buyers torn between EV and ICE',
+    },
+  },
+  {
     id: 'monjaro-executive-suv',
     modelSlug: 'geely-monjaro',
     name: 'Geely Monjaro',
@@ -157,6 +217,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       highwayComfort: 'Excellent',
       cabinFlexibility: 'Best SUV space in the set',
       ownershipPath: 'Strong for cash or bank-loan buyers',
+    },
+  },
+  {
+    id: 'lynkco-09-premium-suv',
+    modelSlug: 'lynkco-09',
+    name: 'Lynk & Co 09',
+    trim: 'Official Vietnam configuration',
+    bodyStyle: 'Large premium SUV',
+    priceBand: 'From 2.199b VND',
+    thesis: 'The 09 is the large-premium SUV answer here, prioritizing calm long-distance comfort, bigger-cabin presence, and a more traditional flagship-family brief than the sportier entries.',
+    strengths: ['Largest SUV presence', 'Quiet flagship cabin', 'Strong executive-family fit'],
+    matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
+    compare: {
+      budgetFit: 'Best for high-confidence premium budgets',
+      range: '251 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Good for size',
+      highwayComfort: 'Excellent',
+      cabinFlexibility: 'Best for larger families or chauffeur-like use',
+      ownershipPath: 'Best for premium cash or bank-loan buyers',
     },
   },
   {
@@ -179,6 +259,26 @@ const RECOMMENDATIONS: Recommendation[] = [
       ownershipPath: 'Best for confident premium buyers',
     },
   },
+  {
+    id: 'lynkco-03plus-performance',
+    modelSlug: 'lynkco-03-plus',
+    name: 'Lynk & Co 03+',
+    trim: 'Official Vietnam configuration',
+    bodyStyle: 'Performance sedan',
+    priceBand: 'From 1.899b VND',
+    thesis: 'The 03+ is the emotional-performance wildcard in the shortlist, giving buyers a true sports-sedan identity instead of another premium SUV.',
+    strengths: ['Most driver-focused option', 'AWD sports sedan', 'Strong visual presence'],
+    matchTags: ['lifeStage', 'primaryUseNeed', 'drivingMix'],
+    compare: {
+      budgetFit: 'Premium-plus buyer territory',
+      range: '261 hp turbo ICE',
+      charging: 'No charging required',
+      cityDriving: 'Good',
+      highwayComfort: 'Very good',
+      cabinFlexibility: 'Best for buyers who prioritize driving over rear space',
+      ownershipPath: 'Best for buyers shopping with emotion and status in mind',
+    },
+  },
 ];
 
 const NARROWING_STAGES: NarrowingStage[] = [
@@ -192,25 +292,25 @@ const NARROWING_STAGES: NarrowingStage[] = [
         id: 'value-city',
         label: 'Value and city use',
         hint: 'Keep the lower-cost and urban-friendly mix.',
-        nextRecommendationIds: ['coolray-urban-value', 'ex5-smart-ev', 'monjaro-executive-suv'],
+        nextRecommendationIds: ['lynkco-06-urban-premium', 'coolray-urban-value', 'lynkco-01-balanced-suv'],
       },
       {
         id: 'ev-first',
         label: 'EV-first efficiency',
         hint: 'Bias toward electric ownership and charging convenience.',
-        nextRecommendationIds: ['ex5-smart-ev', 'ec40-premium-ev', 'coolray-urban-value'],
+        nextRecommendationIds: ['ex5-smart-ev', 'lynkco-08-hybrid-flagship', 'ec40-premium-ev'],
       },
       {
         id: 'executive-suv',
         label: 'Executive SUV comfort',
         hint: 'Keep the stronger long-distance and rear-cabin options.',
-        nextRecommendationIds: ['monjaro-executive-suv', 'ec40-premium-ev', 'ex5-smart-ev'],
+        nextRecommendationIds: ['monjaro-executive-suv', 'lynkco-09-premium-suv', 'lynkco-08-hybrid-flagship'],
       },
       {
         id: 'premium-flagship',
         label: 'Premium flagship presence',
         hint: 'Keep the most elevated and premium-feeling finalists.',
-        nextRecommendationIds: ['ec40-premium-ev', 'monjaro-executive-suv', 'ex5-smart-ev'],
+        nextRecommendationIds: ['ec40-premium-ev', 'lynkco-03plus-performance', 'lynkco-09-premium-suv'],
       },
     ],
   },
@@ -306,7 +406,7 @@ const RecommendationsScreen = () => {
     [profile],
   );
 
-  const buildCustomizationPath = (_recommendation: Recommendation) => '/specifications';
+  const buildCustomizationPath = () => '/specifications';
 
   const handleCustomizeRecommendation = (recommendation: Recommendation) => {
     window.sessionStorage.setItem('selected-model-slug', recommendation.modelSlug);
@@ -317,7 +417,7 @@ const RecommendationsScreen = () => {
       modelSlug: recommendation.modelSlug,
     });
 
-    navigate(buildCustomizationPath(recommendation));
+    navigate(buildCustomizationPath());
   };
 
   const handleStageOption = (option: StageOption) => {
@@ -365,7 +465,6 @@ const RecommendationsScreen = () => {
 
   const getHeroImage = (modelSlug: string) =>
     DEMO_MODELS.find((model) => model.slug === modelSlug)?.heroImage ?? DEMO_MODELS[0]?.heroImage;
-
   if (!isHydrated || !isComplete) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#f4efe7_0%,#ebf0f4_48%,#d6dee6_100%)]">
