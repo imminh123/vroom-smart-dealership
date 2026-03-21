@@ -3,29 +3,29 @@ import { Quote, SelectedOption, SettingsSnapshot } from '@/types/quote';
 
 const text = (en: string) => ({ en });
 
-const USD = {
-  symbol: '$',
-  position: 'before' as const,
-  decimalSeparator: '.',
-  thousandSeparator: ',',
+const VND = {
+  symbol: 'VND',
+  position: 'after' as const,
+  decimalSeparator: ',',
+  thousandSeparator: '.',
 };
 
 const BASE_SETTINGS: SettingsSnapshot = {
-  companyName: 'Aurix Studio Chicago',
-  quoteWelcomeTitle: 'Build An EV That Feels Tailored To Your Life',
+  companyName: 'Aurix Studio Vietnam',
+  quoteWelcomeTitle: 'Build An EV That Fits Premium Ownership In Vietnam',
   quoteWelcomeText:
-    'Welcome to the Aurix digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration that fits your commute, your weekends, and your charging routine.',
-  contactDetails: 'studio@aurixmotors.com | +1 312 555 0192',
+    'Welcome to the Aurix digital studio. Explore the current range, compare cabin themes, powertrains, and driver packages, then shape a configuration with pricing localized for Vietnam in VND.',
+  contactDetails: 'studio@aurixmotors.com | 028 7300 1988',
   offerValidity: 'Offer valid for 14 days.',
   terms: [],
-  paymentAndDeliveryTerms: 'A $1,000 refundable reservation secures your production slot. Final payment is due before delivery.',
-  additionalInformation: 'All vehicles shown are demo configurations for the Aurix Studio experience.',
-  pricingInformation: 'Taxes, incentives, and registration are estimates. Final figures depend on delivery state and selected retailer.',
-  vatPercent: 8.25,
+  paymentAndDeliveryTerms: 'A refundable reservation secures your production slot. Final payment is due before delivery.',
+  additionalInformation: 'All vehicles shown are localized demo configurations for the Aurix Studio Vietnam experience.',
+  pricingInformation: 'Pricing is shown in VND. Registration, insurance, and license-plate costs may vary by province and are not included unless stated otherwise.',
+  vatPercent: 10,
   stateTaxPercent: 0,
   dutyTaxPercent: 0,
   deliveryVatPercent: 0,
-  currency: USD,
+  currency: VND,
 };
 
 type CarModelSpec = {
@@ -83,16 +83,16 @@ const CAR_MODELS: CarModelSpec[] = [
     productName: 'Aurix Eclipse GT',
     tagline: 'A low, elegant fastback tuned for long-range daily speed.',
     summary: 'Long-range fastback with dual-motor pace, a quiet cabin, and a design-led interior.',
-    dealerName: 'Aurix Studio Chicago',
-    rangeMiles: '410 mi',
+    dealerName: 'Aurix Studio Ho Chi Minh City',
+    rangeMiles: '660 km',
     zeroToSixty: '3.8 sec',
-    cargo: '28 cu ft',
+    cargo: '793 L',
     bodyStyle: 'Fastback GT',
-    basePrice: 78900,
-    preDeliveryCost: 1495,
-    shipmentTransport: 1295,
+    basePrice: 2_890_000_000,
+    preDeliveryCost: 18_000_000,
+    shipmentTransport: 12_000_000,
     dealershipExtras: [
-      { sku: 'ECL-EXTRA-CHARGER', name: 'Aurix Wallbox home charger consultation', priceLocal: 690 },
+      { sku: 'ECL-EXTRA-CHARGER', name: 'Aurix home charger consultation', priceLocal: 16_500_000 },
     ],
     standardEquipment: [
       {
@@ -114,8 +114,8 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Exterior Paint',
         options: [
           { sku: 'ECL-PAINT-GRAPHITE', name: 'Graphite Mist', price: 0, description: 'A satin-inspired metallic grey that emphasizes the Eclipse GT silhouette.', defaultOption: true },
-          { sku: 'ECL-PAINT-WHITE', name: 'Glacier White', price: 1200, description: 'Bright pearl white that makes the fastback proportions feel lighter and more architectural.' },
-          { sku: 'ECL-PAINT-RED', name: 'Solar Red', price: 1800, description: 'A deep, performance-led red with a rich, lacquered finish.' },
+          { sku: 'ECL-PAINT-WHITE', name: 'Glacier White', price: 18_000_000, description: 'Bright pearl white that makes the fastback proportions feel lighter and more architectural.' },
+          { sku: 'ECL-PAINT-RED', name: 'Solar Red', price: 28_000_000, description: 'A deep, performance-led red with a rich, lacquered finish.' },
         ],
       },
       {
@@ -123,13 +123,13 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Interior Theme',
         options: [
           { sku: 'ECL-INT-CHARCOAL', name: 'Charcoal Mono', price: 0, description: 'A dark, technical interior with matte metal details and recycled woven trim.', defaultOption: true },
-          { sku: 'ECL-INT-TWOTONE', name: 'Two-Tone Nappa', price: 3200, description: 'Contrasting saddle and black Nappa leather with contrast piping and a bold two-tone dash finish.' },
-          { sku: 'ECL-INT-IVORY', name: 'Ivory Lounge', price: 3400, description: 'Open-pore wood and a bright lounge-inspired cabin palette.' },
+          { sku: 'ECL-INT-TWOTONE', name: 'Two-Tone Nappa', price: 82_000_000, description: 'Contrasting saddle and black Nappa leather with contrast piping and a bold two-tone dash finish.' },
+          { sku: 'ECL-INT-IVORY', name: 'Ivory Lounge', price: 90_000_000, description: 'Open-pore wood and a bright lounge-inspired cabin palette.' },
         ],
       },
     ],
     toggles: [
-      { sku: 'ECL-360CAM', category: 'Driver Assistance', name: '360° Surround Camera', price: 1200, description: 'Four-lens surround view system stitched into a seamless bird\'s-eye display with blind-spot overlays.' },
+      { sku: 'ECL-360CAM', category: 'Driver Assistance', name: '360° Surround Camera', price: 32_000_000, description: 'Four-lens surround view system stitched into a seamless bird\'s-eye display with blind-spot overlays.' },
     ],
     selectedSkus: ['ECL-PAINT-GRAPHITE', 'ECL-INT-CHARCOAL'],
   },
@@ -139,16 +139,16 @@ const CAR_MODELS: CarModelSpec[] = [
     productName: 'Aurix Atlas Touring',
     tagline: 'A luxury electric wagon built for family mileage and fast weekends away.',
     summary: 'Spacious electric touring wagon with premium seating, flexible cargo room, and effortless long-distance comfort.',
-    dealerName: 'Aurix Studio Seattle',
-    rangeMiles: '392 mi',
+    dealerName: 'Aurix Studio Hanoi',
+    rangeMiles: '631 km',
     zeroToSixty: '4.6 sec',
-    cargo: '41 cu ft',
+    cargo: '1.161 L',
     bodyStyle: 'Touring Wagon',
-    basePrice: 82400,
-    preDeliveryCost: 1495,
-    shipmentTransport: 1495,
+    basePrice: 3_180_000_000,
+    preDeliveryCost: 20_000_000,
+    shipmentTransport: 15_000_000,
     dealershipExtras: [
-      { sku: 'ATL-EXTRA-RACK', name: 'Crossbar and cargo management fitting', priceLocal: 780 },
+      { sku: 'ATL-EXTRA-RACK', name: 'Crossbar and cargo management fitting', priceLocal: 19_000_000 },
     ],
     standardEquipment: [
       {
@@ -170,8 +170,8 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Exterior Paint',
         options: [
           { sku: 'ATL-PAINT-NIGHT', name: 'Midnight Sapphire', price: 0, description: 'A deep blue-black that gives the Atlas a refined touring presence.', defaultOption: true },
-          { sku: 'ATL-PAINT-SILVER', name: 'Alpine Silver', price: 900, description: 'Clean metallic silver that suits the long roofline beautifully.' },
-          { sku: 'ATL-PAINT-FOREST', name: 'Forest Graphite', price: 1600, description: 'A moody green-grey for a more understated, premium look.' },
+          { sku: 'ATL-PAINT-SILVER', name: 'Alpine Silver', price: 15_000_000, description: 'Clean metallic silver that suits the long roofline beautifully.' },
+          { sku: 'ATL-PAINT-FOREST', name: 'Forest Graphite', price: 24_000_000, description: 'A moody green-grey for a more understated, premium look.' },
         ],
       },
       {
@@ -179,17 +179,17 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Interior Theme',
         options: [
           { sku: 'ATL-INT-SLATE', name: 'Slate Microfiber', price: 0, description: 'Dark, hard-wearing trim made for family use and everyday travel.', defaultOption: true },
-          { sku: 'ATL-INT-COGNAC', name: 'Cognac Leather', price: 2800, description: 'Warm leather upholstery with a more classic luxury feel.' },
-          { sku: 'ATL-INT-CLOUD', name: 'Cloud Linen', price: 3300, description: 'Bright premium textiles paired with light oak trim.' },
+          { sku: 'ATL-INT-COGNAC', name: 'Cognac Leather', price: 72_000_000, description: 'Warm leather upholstery with a more classic luxury feel.' },
+          { sku: 'ATL-INT-CLOUD', name: 'Cloud Linen', price: 88_000_000, description: 'Bright premium textiles paired with light oak trim.' },
         ],
       },
     ],
     toggles: [
-      { sku: 'ATL-PILOT', category: 'Driver Assistance', name: 'Pilot Suite Plus', price: 3200, description: 'Adds route-aware adaptive cruise, lane centering, and remote smart parking.' },
-      { sku: 'ATL-LONGTRIP', category: 'Travel', name: 'Long Trip Comfort Pack', price: 2600, description: 'Ventilated massage front seats, acoustic glass, and additional ambient lighting.' },
-      { sku: 'ATL-TOW', category: 'Utility', name: 'Retractable Tow Package', price: 1700, description: 'Electrically deployable tow bar with trailer assist and rear cooling prep.' },
-      { sku: 'ATL-LOWER', category: 'Chassis', name: 'Adaptive Lowered Chassis', price: 1400, description: 'Drops ride height and tightens damping for a more planted touring setup.', constraints: { incompatibleWith: ['ATL-WHL-ALLROAD'] } },
-      { sku: 'ATL-HEATPUMP', category: 'Climate', name: 'Nordic Climate Pack', price: 1350, description: 'Heat pump, heated steering wheel, and rapid cabin preconditioning.' },
+      { sku: 'ATL-PILOT', category: 'Driver Assistance', name: 'Pilot Suite Plus', price: 88_000_000, description: 'Adds route-aware adaptive cruise, lane centering, and remote smart parking.' },
+      { sku: 'ATL-LONGTRIP', category: 'Travel', name: 'Long Trip Comfort Pack', price: 74_000_000, description: 'Ventilated massage front seats, acoustic glass, and additional ambient lighting.' },
+      { sku: 'ATL-TOW', category: 'Utility', name: 'Retractable Tow Package', price: 52_000_000, description: 'Electrically deployable tow bar with trailer assist and rear cooling prep.' },
+      { sku: 'ATL-LOWER', category: 'Chassis', name: 'Adaptive Lowered Chassis', price: 46_000_000, description: 'Drops ride height and tightens damping for a more planted touring setup.', constraints: { incompatibleWith: ['ATL-WHL-ALLROAD'] } },
+      { sku: 'ATL-HEATPUMP', category: 'Climate', name: 'Nordic Climate Pack', price: 38_000_000, description: 'Heat pump, heated steering wheel, and rapid cabin preconditioning.' },
     ],
     selectedSkus: ['ATL-PAINT-FOREST', 'ATL-INT-COGNAC', 'ATL-PILOT', 'ATL-LONGTRIP', 'ATL-TOW'],
   },
@@ -199,16 +199,16 @@ const CAR_MODELS: CarModelSpec[] = [
     productName: 'Aurix Nova RS',
     tagline: 'A compact sport sedan with instant torque and a design-forward cabin.',
     summary: 'Compact performance EV that blends city agility with a bold, digital-first interior.',
-    dealerName: 'Aurix Studio Austin',
-    rangeMiles: '338 mi',
+    dealerName: 'Aurix Studio Da Nang',
+    rangeMiles: '544 km',
     zeroToSixty: '3.4 sec',
-    cargo: '19 cu ft',
+    cargo: '538 L',
     bodyStyle: 'Sport Sedan',
-    basePrice: 69800,
-    preDeliveryCost: 1295,
-    shipmentTransport: 1195,
+    basePrice: 2_450_000_000,
+    preDeliveryCost: 16_000_000,
+    shipmentTransport: 12_000_000,
     dealershipExtras: [
-      { sku: 'NOV-EXTRA-TINT', name: 'Ceramic tint and paint protection consultation', priceLocal: 850 },
+      { sku: 'NOV-EXTRA-TINT', name: 'Ceramic tint and paint protection consultation', priceLocal: 21_000_000 },
     ],
     standardEquipment: [
       {
@@ -230,8 +230,8 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Exterior Paint',
         options: [
           { sku: 'NOV-PAINT-BLACK', name: 'Jet Black', price: 0, description: 'A glossy black finish for a stealthy RS look.', defaultOption: true },
-          { sku: 'NOV-PAINT-SILVER', name: 'Liquid Silver', price: 1100, description: 'Bright liquid silver that accentuates the car’s crisp lines.' },
-          { sku: 'NOV-PAINT-LIME', name: 'Volt Lime', price: 2100, description: 'A high-energy launch color built to stand out.' },
+          { sku: 'NOV-PAINT-SILVER', name: 'Liquid Silver', price: 16_000_000, description: 'Bright liquid silver that accentuates the car’s crisp lines.' },
+          { sku: 'NOV-PAINT-LIME', name: 'Volt Lime', price: 30_000_000, description: 'A high-energy launch color built to stand out.' },
         ],
       },
       {
@@ -239,17 +239,17 @@ const CAR_MODELS: CarModelSpec[] = [
         name: 'Interior Theme',
         options: [
           { sku: 'NOV-INT-ONYX', name: 'Onyx Alcantara', price: 0, description: 'Dark performance trim with microfiber seating surfaces.', defaultOption: true },
-          { sku: 'NOV-INT-EMBER', name: 'Ember Sport Leather', price: 2600, description: 'Black leather with red accents and deeper side bolsters.' },
-          { sku: 'NOV-INT-MIST', name: 'Mist Performance Knit', price: 1900, description: 'A lighter knit cabin with copper accents and a more modern feel.' },
+          { sku: 'NOV-INT-EMBER', name: 'Ember Sport Leather', price: 68_000_000, description: 'Black leather with red accents and deeper side bolsters.' },
+          { sku: 'NOV-INT-MIST', name: 'Mist Performance Knit', price: 54_000_000, description: 'A lighter knit cabin with copper accents and a more modern feel.' },
         ],
       },
     ],
     toggles: [
-      { sku: 'NOV-TRACK', category: 'Performance', name: 'Track Pack', price: 4200, description: 'Carbon bucket seats, upgraded brake cooling, and telemetry pages.', constraints: { incompatibleWith: ['NOV-WHL-WINTER'] } },
-      { sku: 'NOV-PILOT', category: 'Driver Assistance', name: 'Pilot Suite', price: 2500, description: 'Adds highway lane changes, blind-spot visualization, and park memory.' },
-      { sku: 'NOV-AUDIO', category: 'Cabin Tech', name: 'Pulse Audio Upgrade', price: 1800, description: 'A tighter, more dynamic 16-speaker audio system with subwoofer enhancement.' },
-      { sku: 'NOV-HEATPUMP', category: 'Climate', name: 'Heat Pump', price: 1000, description: 'Boosts efficiency in colder weather and supports faster winter cabin prep.' },
-      { sku: 'NOV-CARBON', category: 'Exterior', name: 'Gloss Carbon Exterior Pack', price: 2900, description: 'Carbon mirror caps, splitter trim, and rear deck spoiler.' },
+      { sku: 'NOV-TRACK', category: 'Performance', name: 'Track Pack', price: 125_000_000, description: 'Carbon bucket seats, upgraded brake cooling, and telemetry pages.', constraints: { incompatibleWith: ['NOV-WHL-WINTER'] } },
+      { sku: 'NOV-PILOT', category: 'Driver Assistance', name: 'Pilot Suite', price: 76_000_000, description: 'Adds highway lane changes, blind-spot visualization, and park memory.' },
+      { sku: 'NOV-AUDIO', category: 'Cabin Tech', name: 'Pulse Audio Upgrade', price: 58_000_000, description: 'A tighter, more dynamic 16-speaker audio system with subwoofer enhancement.' },
+      { sku: 'NOV-HEATPUMP', category: 'Climate', name: 'Heat Pump', price: 32_000_000, description: 'Boosts efficiency in colder weather and supports faster winter cabin prep.' },
+      { sku: 'NOV-CARBON', category: 'Exterior', name: 'Gloss Carbon Exterior Pack', price: 84_000_000, description: 'Carbon mirror caps, splitter trim, and rear deck spoiler.' },
     ],
     selectedSkus: ['NOV-PAINT-LIME', 'NOV-INT-EMBER', 'NOV-TRACK', 'NOV-AUDIO', 'NOV-PILOT'],
   },
